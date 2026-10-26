@@ -658,7 +658,8 @@
             "check_all": "Check all ({number})",
             "done": "Done",
             "yes": "Yes",
-            "no": "No"
+            "no": "No",
+            "remove_access": "Remove access"
         },
         "component_title": {
             "visibility": "Visibility",

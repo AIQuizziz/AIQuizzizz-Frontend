@@ -508,15 +508,20 @@ onMounted(() => {
                                 }}
                             </div>
                             <div class="list-item-container">
-                                <template v-for="people in sharedUser">
+                                <template v-for="people in sharedUser" :key="people.userId">
                                     <div class="list-item">
                                         <img class="people-access-img" :src="user_image" alt="" />
                                         <div class="people-access-info">
-                                            <span>{{ people.fullName }}</span>
-                                            <span>{{ people.email }}</span>
+                                            <span class="people-access-name">
+                                                {{ people.fullName || people.email }}
+                                            </span>
+                                            <span v-if="people.fullName" class="people-access-email">
+                                                {{ people.email }}
+                                            </span>
                                         </div>
                                         <div class="people-access-permission">
                                             <a-select
+                                                class="people-access-select"
                                                 :disabled="
                                                     people.shareMode === PERMISSION.OWNER ||
                                                     people.userId === user.id
@@ -527,7 +532,6 @@ onMounted(() => {
                                                         people.shareMode,
                                                     )
                                                 "
-                                                style="width: 130px"
                                                 v-model:value="people.shareMode"
                                             >
                                                 <a-select-option
@@ -548,6 +552,10 @@ onMounted(() => {
                                                 </a-select-option>
                                             </a-select>
                                             <a-popconfirm
+                                                v-if="
+                                                    people.userId !== user.id &&
+                                                    people.shareMode !== PERMISSION.OWNER
+                                                "
                                                 :title="$t('share_modal.other.delete_warning')"
                                                 :ok-text="$t('share_modal.buttons.yes')"
                                                 :cancel-text="$t('share_modal.buttons.no')"
@@ -555,14 +563,16 @@ onMounted(() => {
                                                     onConfirmRemovePeopleAccess(people.userId)
                                                 "
                                             >
-                                                <i
-                                                    v-if="
-                                                        people.userId !== user.id &&
-                                                        people.shareMode !== PERMISSION.OWNER
-                                                    "
-                                                    class="ms-2 text-danger bx bx-trash"
-                                                ></i>
+                                                <button
+                                                    type="button"
+                                                    class="people-access-remove"
+                                                    :aria-label="$t('share_modal.buttons.remove_access')"
+                                                >
+                                                    <i class="bx bx-trash"></i>
+                                                </button>
                                             </a-popconfirm>
+                                            <!-- giữ chỗ để ô chọn quyền thẳng cột giữa các dòng -->
+                                            <span v-else class="people-access-remove is-placeholder"></span>
                                         </div>
                                     </div>
                                 </template>
@@ -764,7 +774,7 @@ onMounted(() => {
     justify-content: space-between;
 }
 
-.list-item span {
+.list-item > span {
     margin-left: 10px;
     color: var(--c-text);
 }
@@ -773,40 +783,108 @@ onMounted(() => {
     border-color: var(--main-color);
 }
 
+.list-item {
+    gap: 10px;
+}
+
 .people-access-img {
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
     background-color: var(--c-surface-raised);
     border-radius: 50%;
-    margin-right: 10px;
+    object-fit: contain;
     padding: 5px;
 }
 
 .people-access-info {
+    flex: 1 1 auto;
+    min-width: 0;
     display: flex;
     flex-direction: column;
+    justify-content: center;
 }
 
-.people-access-info span:first-child {
+.people-access-name,
+.people-access-email {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.people-access-name {
     color: var(--c-text);
     font-size: 15px;
     font-weight: 600;
 }
 
-.people-access-info span:last-child {
+.people-access-email {
     color: var(--c-text-muted);
     font-size: 13px;
 }
 
 .people-access-permission {
-    flex: 1;
+    flex: 0 0 auto;
     display: flex;
-    justify-content: end;
+    justify-content: flex-end;
     align-items: center;
+    gap: 6px;
 }
 
 .people-access-permission i {
     font-size: 20px;
     cursor: pointer;
+}
+
+.people-access-select {
+    width: 130px;
+}
+
+.people-access-remove {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    color: var(--c-danger-text);
+    background: transparent;
+    border: 0;
+    border-radius: var(--ui-r-md);
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+
+.people-access-remove:hover {
+    background-color: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
+}
+
+.people-access-remove.is-placeholder {
+    pointer-events: none;
+}
+
+/* màn hẹp: thông tin người dùng một hàng, ô chọn quyền + nút gỡ xuống hàng dưới */
+@media (max-width: 575.98px) {
+    .list-item {
+        flex-wrap: wrap;
+    }
+
+    .people-access-info {
+        flex-basis: calc(100% - 50px);
+    }
+
+    .people-access-permission {
+        flex: 1 1 100%;
+    }
+
+    .people-access-select {
+        flex: 1 1 auto;
+        width: auto;
+    }
+
+    .people-access-remove.is-placeholder {
+        display: none;
+    }
 }
 </style>

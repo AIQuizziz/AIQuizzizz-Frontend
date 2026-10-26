@@ -658,7 +658,8 @@
             "check_all": "Chọn tất cả ({number})",
             "done": "Hoàn tất",
             "yes": "Có",
-            "no": "Không"
+            "no": "Không",
+            "remove_access": "Gỡ quyền truy cập"
         },
         "component_title": {
             "visibility": "Quyền hiển thị",
