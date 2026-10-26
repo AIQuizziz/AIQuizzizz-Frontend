@@ -115,8 +115,20 @@ interface Props {
     hideFolderTab?: boolean;
     /** nhãn nút ở mỗi bộ (mặc định "Xem") */
     actionLabel?: string;
+    /** các bộ đã được thêm: ẩn nút, hiện trạng thái `addedLabel` */
+    addedIds?: string[];
+    addedLabel?: string;
+    /** các bộ đang thêm: nút hiện loading */
+    pendingIds?: string[];
 }
-const props = withDefaults(defineProps<Props>(), { hideFolderTab: false, actionLabel: "" });
+const props = withDefaults(defineProps<Props>(), {
+    hideFolderTab: false,
+    actionLabel: "",
+    addedIds: () => [],
+    addedLabel: "",
+    pendingIds: () => [],
+});
+const isAdded = (id: string) => props.addedIds.includes(id);
 
 const emit = defineEmits<{
     (e: "switchToFolder"): void;
@@ -233,9 +245,15 @@ const handleOpenQuestionSet = (questionSetId: string) => {
                                     </div>
                                 </div>
                                 <div class="exam-item-actions">
+                                    <span v-if="isAdded(set.id)" class="ui-pill is-success me-3">
+                                        <i class="bx bx-check"></i>
+                                        {{ props.addedLabel }}
+                                    </span>
                                     <a-button
+                                        v-else
                                         type="primary"
                                         class="me-3 main-color-btn"
+                                        :loading="props.pendingIds.includes(set.id)"
                                         @click="handleOpenQuestionSet(set.id)"
                                     >
                                         {{ props.actionLabel || $t("class_question_set.buttons.view") }}

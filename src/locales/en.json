@@ -970,7 +970,8 @@
         "buttons": {
             "share_folder": "Share folder",
             "add_question_set": "Add question set",
-            "add": "Add to folder"
+            "add": "Add to folder",
+            "added": "In this folder"
         },
         "danger_zone": {
             "title": "Danger Zone",
