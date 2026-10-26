@@ -970,7 +970,8 @@
         "buttons": {
             "share_folder": "Chia sẻ thư mục",
             "add_question_set": "Thêm bộ câu hỏi",
-            "add": "Thêm vào thư mục"
+            "add": "Thêm vào thư mục",
+            "added": "Đã có trong thư mục"
         },
         "danger_zone": {
             "title": "Khu vực nguy hiểm",

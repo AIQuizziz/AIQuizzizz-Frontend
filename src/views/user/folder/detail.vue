@@ -240,21 +240,51 @@ const onOpenShareModal = () => {
 import ChooseQuestionSetModal from "@/shared/modals/ChooseQuestionSetModal.vue";
 const questionSetModalRef = ref<InstanceType<typeof ChooseQuestionSetModal> | null>(null);
 
-const onOpenAddQuestionSet = () => {
+const addedQuestionSetIds = ref<string[]>([]);
+const pendingQuestionSetIds = ref<string[]>([]);
+
+/** lấy id mọi bộ đang nằm trong thư mục (API giới hạn 100 bộ / trang) */
+const loadAddedQuestionSetIds = async () => {
+    const ids: string[] = [];
+    const pageSize = 100;
+    try {
+        for (let pageNumber = 1; ; pageNumber++) {
+            const result = await ApiFolder.GetAllQuestionSetByLimit(folderId.value.toString(), {
+                pageNumber,
+                pageSize,
+                questionSetName: "",
+            });
+            const questionSets = result?.data?.data?.questionSets;
+            if (!result?.data?.success || !questionSets) break;
+            ids.push(...questionSets.items.map((x: FolderQuestionSet) => x.questionSetId));
+            if (pageNumber * pageSize >= questionSets.totalCount) break;
+        }
+    } catch (error) {
+        console.log("ERROR: load question set ids of folder", error);
+    }
+    addedQuestionSetIds.value = ids;
+};
+
+const onOpenAddQuestionSet = async () => {
+    await loadAddedQuestionSetIds();
     questionSetModalRef.value?.openModal();
 };
 
 const onAddQuestionSet = async (questionSetId: string) => {
+    if (pendingQuestionSetIds.value.includes(questionSetId)) return;
+    pendingQuestionSetIds.value.push(questionSetId);
     try {
         const result = await ApiFolder.AddQuestionSet(folderId.value.toString(), questionSetId);
         if (result?.data?.success) {
             message.success(t("folder_detail.message.question_set_added"));
-            questionSetModalRef.value?.closeModal();
+            addedQuestionSetIds.value.push(questionSetId);
             await getData();
         }
     } catch (error) {
         // lỗi (đã có trong thư mục / không có quyền sửa bộ) đã hiện toast ở interceptor
         console.log("ERROR: add question set to folder", error);
+    } finally {
+        pendingQuestionSetIds.value = pendingQuestionSetIds.value.filter((x) => x !== questionSetId);
     }
 };
 //#endregion
@@ -471,6 +501,9 @@ onMounted(async () => {
         ref="questionSetModalRef"
         hide-folder-tab
         :action-label="$t('folder_detail.buttons.add')"
+        :added-label="$t('folder_detail.buttons.added')"
+        :added-ids="addedQuestionSetIds"
+        :pending-ids="pendingQuestionSetIds"
         @open-question-set="onAddQuestionSet"
     />
     <ShareModal
