@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import user_image from "@/assets/user.png";
 import { copyToClipboard } from "@/services/ClipboardService";
+import { appUrl } from "@/services/AppUrl";
 
 import ApiUser from "@/api/ApiUser";
 import ApiQuestionSet from "@/api/ApiQuestionSet";
@@ -321,8 +322,7 @@ const onRemoveFromClass = async (classId: string) => {
 
 //#region share public
 const getPublicShareUrl = () => {
-    const origin = window.location.origin;
-    return origin + `/user/question-set/${props.id}`;
+    return appUrl(`/user/question-set/${props.id}`);
 };
 
 const onCopyPublicShareUrl = async () => {

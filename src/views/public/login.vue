@@ -4,6 +4,7 @@ import { GOOGLE_LOGIN_ENABLED } from "@/constants/features";
 
 import { onMounted, reactive, ref } from "vue";
 import { useAuthStore } from "@/stores/AuthStore";
+import { appUrl } from "@/services/AppUrl";
 import ApiAuthentication from "@/api/ApiAuthentication";
 import { message } from "ant-design-vue";
 import { LockOutlined, MailOutlined } from "@ant-design/icons-vue";
@@ -87,9 +88,8 @@ const onFinish = () => {
 };
 const onGoogleLogin = async () => {
     sessionStorage.setItem("returnURL", authStore.returnURL); //set before leave
-    const origin = window.location.origin;
     window.location
-        .assign(`https://accounts.google.com/o/oauth2/v2/auth?client_id=${google_client_id}&redirect_uri=${origin}/google-authentication-callback&response_type=code&scope=openid%20email%20profile&access_type=offline&prompt=consent
+        .assign(`https://accounts.google.com/o/oauth2/v2/auth?client_id=${google_client_id}&redirect_uri=${appUrl("/google-authentication-callback")}&response_type=code&scope=openid%20email%20profile&access_type=offline&prompt=consent
 `);
 };
 

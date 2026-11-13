@@ -19,5 +19,6 @@ export default defineConfig({
             "@": fileURLToPath(new URL("./src", import.meta.url)),
         },
     },
-    base: "/",
+    // đường dẫn app trên tên miền, vd "/aiquizziz/". Bản deploy lấy từ deploy/paths.env (APP_PATH); chạy local thì ở gốc
+    base: process.env.VITE_BASE_PATH || "/",
 });

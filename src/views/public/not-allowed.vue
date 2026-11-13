@@ -9,9 +9,9 @@
                 {{ $t("now_allowed.errorMessage") }}
             </h2>
             <p class="error-description">{{ $t("now_allowed.errorDescription") }}</p>
-            <a href="/user/library" class="error-button main-color-btn">
+            <router-link to="/user/library" class="error-button main-color-btn">
                 {{ $t("now_allowed.libraryNavigator") }}
-            </a>
+            </router-link>
         </div>
     </div>
 </template>

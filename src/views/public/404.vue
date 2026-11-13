@@ -6,7 +6,7 @@
             <p class="error-description">
                 {{ $t("404.errorDescription") }}
             </p>
-            <a href="/" class="error-button main-color-btn">{{ $t("404.homePageNavigator") }}</a>
+            <router-link to="/" class="error-button main-color-btn">{{ $t("404.homePageNavigator") }}</router-link>
         </div>
     </div>
 </template>
