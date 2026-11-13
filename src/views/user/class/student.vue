@@ -18,6 +18,7 @@ import { useRoute, useRouter } from "vue-router";
 import type ClassStudentPageParams from "@/models/request/class/classStudentPageParams";
 import Validator from "@/services/Validator";
 import { copyToClipboard } from "@/services/ClipboardService";
+import { appUrl } from "@/services/AppUrl";
 
 const route = useRoute();
 const router = useRouter();
@@ -255,8 +256,7 @@ const getInvitationCode = async () => {
     const result = await ApiClass.GetInivationCode(classId.value.toString());
     if (result.data.data) {
         invitationFormState.code = result.data.data;
-        inivitationLink.value =
-            window.location.origin + `/user/class/invitation/${invitationFormState.code}`;
+        inivitationLink.value = appUrl(`/user/class/invitation/${invitationFormState.code}`);
     }
 };
 

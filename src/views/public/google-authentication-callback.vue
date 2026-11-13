@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ApiAuthentication from "@/api/ApiAuthentication";
 import { useAuthStore } from "@/stores/AuthStore";
+import { appUrl } from "@/services/AppUrl";
 
 import { onMounted, reactive, h } from "vue";
 import { useRoute, useRouter } from "vue-router";
@@ -10,7 +11,6 @@ import { LoadingOutlined } from "@ant-design/icons-vue";
 import { getBannedInfo, notifyLoginError, saveBannedReason } from "@/services/LoginErrorService";
 
 const google_client_id = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-const origin = window.location.origin;
 
 const route = useRoute();
 const router = useRouter();
@@ -18,7 +18,7 @@ const authStore = useAuthStore();
 
 const formState = reactive({
     authorizationCode: route.query.code || "",
-    redirectUri: `${origin}/google-authentication-callback`,
+    redirectUri: appUrl("/google-authentication-callback"),
 });
 
 onMounted(async () => {

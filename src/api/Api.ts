@@ -6,6 +6,7 @@ import { translate } from "@/services/i18n";
 import ERROR from "@/constants/errors";
 import localStorageService from "@/services/LocalStorageService";
 import { getBannedInfo, saveBannedReason } from "@/services/LoginErrorService";
+import { appPath } from "@/services/AppUrl";
 const baseURL = import.meta.env.VITE_API_BASE_URL || "/api";
 
 const instance = axios.create({
@@ -76,14 +77,14 @@ instance.interceptors.response.use(
                     const banned = getBannedInfo(error);
                     if (banned) saveBannedReason(banned);
                     localStorageService.ClearUserInfo(); // xoá cả token, không gọi API LogOut để tránh lặp 401
-                    window.location.assign("/login");
+                    window.location.assign(appPath("/login"));
                 }
                 return Promise.reject(error);
             }
 
             //push to not-allow if
             if (errorKeys.includes(ERROR.COMMON_FORBIDDEN)) {
-                window.location.assign("/not-allowed");
+                window.location.assign(appPath("/not-allowed"));
             }
 
             //display all error except refresh token
@@ -155,13 +156,13 @@ instance.interceptors.response.use(
                         break;
                     }
                     case 403: {
-                        window.location.assign("/404");
+                        window.location.assign(appPath("/404"));
                         break;
                     }
                     default: {
                         //user_info exist but expired
                         if (!useAuthStore().checkUser()) {
-                            window.location.assign("/login");
+                            window.location.assign(appPath("/login"));
                         } else {
                             console.log("ERROR: User not found");
                         }

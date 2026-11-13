@@ -4,6 +4,7 @@ import { GOOGLE_LOGIN_ENABLED } from "@/constants/features";
 
 import { reactive, ref } from "vue";
 import ApiAuthentication from "@/api/ApiAuthentication";
+import { appUrl } from "@/services/AppUrl";
 import { notification } from "ant-design-vue";
 import { LockOutlined, MailOutlined } from "@ant-design/icons-vue";
 import { useRouter } from "vue-router";
@@ -113,9 +114,8 @@ const onFinish = () => {
 };
 
 const onGoogleRegister = async () => {
-    const origin = window.location.origin;
     window.location
-        .assign(`https://accounts.google.com/o/oauth2/v2/auth?client_id=${google_client_id}&redirect_uri=${origin}/google-authentication-callback&response_type=code&scope=openid%20email%20profile&access_type=offline&prompt=consent
+        .assign(`https://accounts.google.com/o/oauth2/v2/auth?client_id=${google_client_id}&redirect_uri=${appUrl("/google-authentication-callback")}&response_type=code&scope=openid%20email%20profile&access_type=offline&prompt=consent
 `);
 };
 </script>
