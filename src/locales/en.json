@@ -186,7 +186,8 @@
             "examSchedule": "Exam schedule",
             "class": "Class",
             "settings": "Settings",
-            "folder": "Folder"
+            "folder": "Folder",
+            "essay": "Essay sets"
         },
         "buttons": {
             "signOut": "Sign out",
@@ -238,6 +239,56 @@
                 "tomorrow": "Tomorrow",
                 "upcoming": "Upcoming"
             }
+        }
+    },
+    "essay_sets": {
+        "title": "Essay question sets",
+        "sub_title": "Ask open questions and discuss through answers",
+        "tabs": {
+            "mine": "Mine",
+            "public": "Public"
+        },
+        "search_placeholder": "Search by set name ...",
+        "create_button": "Create essay set",
+        "question_count": "{count} questions",
+        "answered_count": "{count} answered",
+        "no_description": "No description yet",
+        "visibility": {
+            "Public": "Public",
+            "Private": "Private"
+        },
+        "empty_mine": "You have no essay sets yet. Create your first one!",
+        "empty_public": "No public essay sets match your search.",
+        "edit": "Edit set",
+        "delete": "Delete set",
+        "delete_title": "Delete essay set",
+        "delete_content": "Are you sure you want to delete \"{name}\"? All its questions and answers will be removed.",
+        "back_to_list": "Back to essay sets",
+        "form": {
+            "title_create": "Create essay set",
+            "title_update": "Edit essay set",
+            "sub_title": "Enter the general info of the set, questions are added in the next step",
+            "name": "Set name",
+            "name_placeholder": "e.g. History 12 review",
+            "description": "Description",
+            "description_placeholder": "A short introduction to this set",
+            "visibility": "Visibility",
+            "visibility_public": "Public",
+            "visibility_public_hint": "Anyone can find and view this set",
+            "visibility_private": "Private",
+            "visibility_private_hint": "Only you and people you share it with can view it",
+            "save_create": "Create set",
+            "save_update": "Save changes",
+            "cancel": "Cancel",
+            "name_required": "Please enter a set name",
+            "name_too_long": "Set name is limited to 200 characters",
+            "description_too_long": "Description is limited to 500 characters"
+        },
+        "detail": {
+            "placeholder": "The essay set detail page is under construction"
+        },
+        "question": {
+            "placeholder": "The essay question page is under construction"
         }
     },
     "question_sets_index": {
@@ -1501,7 +1552,12 @@
         "AVATAR_NOT_FOUND": "Profile photo not found",
         "QUESTION_JSON_EMPTY": "No questions found in the JSON",
         "QUESTION_JSON_INVALID": "Invalid JSON",
-        "QUESTION_JSON_TOO_LARGE": "JSON too large: up to 500 questions per import"
+        "QUESTION_JSON_TOO_LARGE": "JSON too large: up to 500 questions per import",
+        "QUESTION_SET_KIND_NOT_SUPPORTED": "This action is not available for this kind of question set",
+        "ESSAY_ALREADY_ANSWERED": "You have already answered this question",
+        "ESSAY_ANSWER_NOT_FOUND": "Answer not found",
+        "ESSAY_QUESTION_NOT_FOUND": "Essay question not found",
+        "ESSAY_MEDIA_NOT_ALLOWED": "This image cannot be used in essay content"
     },
     "message": {
         "added_successfully": "Add successfully!",

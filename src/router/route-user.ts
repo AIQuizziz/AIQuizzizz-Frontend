@@ -36,6 +36,46 @@ const userRoutes = [
                 },
             },
             {
+                name: "User_EssaySet",
+                path: "essay-set",
+                component: () => import("@/views/user/essay_sets/index.vue"),
+                meta: {
+                    title: "essay-set",
+                },
+            },
+            {
+                name: "User_EssaySet_Create",
+                path: "essay-set/create",
+                component: () => import("@/views/user/essay_sets/form.vue"),
+                meta: {
+                    title: "create-essay-set",
+                },
+            },
+            {
+                name: "User_EssaySet_Update",
+                path: "essay-set/:id/update",
+                component: () => import("@/views/user/essay_sets/form.vue"),
+                meta: {
+                    title: "update-essay-set",
+                },
+            },
+            {
+                name: "User_EssaySet_Detail",
+                path: "essay-set/:id",
+                component: () => import("@/views/user/essay_sets/detail.vue"),
+                meta: {
+                    title: "detail-essay-set",
+                },
+            },
+            {
+                name: "User_EssaySet_Question",
+                path: "essay-set/:id/question/:questionId",
+                component: () => import("@/views/user/essay_sets/question.vue"),
+                meta: {
+                    title: "essay-question",
+                },
+            },
+            {
                 name: "User_Class",
                 path: "class",
                 component: () => import("@/views/user/class/index.vue"),
