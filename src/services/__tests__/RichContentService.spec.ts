@@ -281,3 +281,38 @@ describe("markdownToEditorHtml", () => {
         expectSafe(html);
     });
 });
+
+describe("allowImages", () => {
+    const html = '<p>a<img src="https://h.test/img/x.webp?sig=1" alt="x"></p>';
+
+    it("img still stripped without allowImages", () => {
+        clearRenderCache();
+        const rendered = renderContent(html, "Html");
+        expect(parse(rendered.value).querySelector("img")).toBeNull();
+    });
+
+    it("img with https kept when allowImages", () => {
+        clearRenderCache();
+        const rendered = renderContent(html, "Html", { allowImages: true });
+        expect(parse(rendered.value).querySelector("img")?.getAttribute("src")).toBe(
+            "https://h.test/img/x.webp?sig=1",
+        );
+    });
+
+    it("markdown image renders as img only when allowImages", () => {
+        clearRenderCache();
+        const source = "![](https://h.test/img/x.webp)";
+        expect(parse(renderContent(source, "Markdown").value).querySelector("img")).toBeNull();
+        expect(
+            parse(renderContent(source, "Markdown", { allowImages: true }).value).querySelector("img"),
+        ).not.toBeNull();
+    });
+
+    it("img with data:, javascript: or media: src removed even when allowImages", () => {
+        clearRenderCache();
+        for (const src of ["data:image/png;base64,AAAA", "javascript:alert(1)", "media:abc"]) {
+            const rendered = renderContent(`<p>t<img src="${src}"></p>`, "Html", { allowImages: true });
+            expect(parse(rendered.value).querySelector("img")).toBeNull();
+        }
+    });
+});
