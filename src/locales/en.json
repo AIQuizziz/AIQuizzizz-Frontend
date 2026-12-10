@@ -1810,6 +1810,45 @@
             "days": "{n} d",
             "months": "{n} mo",
             "years": "{n} y"
+        },
+        "scope": {
+            "set": "Question set",
+            "folder": "Folder",
+            "due": "All due cards"
+        },
+        "remaining": {
+            "new": "New",
+            "learning": "Learning",
+            "review": "Review"
+        },
+        "rating": {
+            "again": "Again",
+            "hard": "Hard",
+            "good": "Good",
+            "easy": "Easy",
+            "next": "Next"
+        },
+        "buttons": {
+            "show_answer": "Show answer",
+            "check": "Check",
+            "dont_know": "Don't know",
+            "back": "Go back"
+        },
+        "result": {
+            "correct": "Correct!",
+            "wrong": "Wrong!",
+            "skipped": "Answer shown"
+        },
+        "explanation": "Explanation",
+        "answer_placeholder": "Enter your answer...",
+        "answer_failed": "Could not save your answer. Press again to retry.",
+        "shortcuts_hint": "Space / Enter: continue · 1–4: rate",
+        "done": {
+            "title": "Done for today",
+            "reviewed": "Cards reviewed: {n}",
+            "again": "\"Again\" presses: {n}",
+            "empty": "Nothing to review right now.",
+            "learning_later": "Some learning cards will be due again later today."
         }
     }
 }

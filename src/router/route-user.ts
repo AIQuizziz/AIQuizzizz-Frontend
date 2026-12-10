@@ -174,6 +174,14 @@ const userRoutes = [
         },
     },
     {
+        name: "User_Review",
+        path: "/user/review",
+        component: () => import("@/views/user/review/index.vue"),
+        meta: {
+            title: "review",
+        },
+    },
+    {
         name: "User_QuestionSet_Test",
         path: "/user/question-set/practice-test/:id",
         component: () => import("@/views/user/question_sets/test.vue"),
