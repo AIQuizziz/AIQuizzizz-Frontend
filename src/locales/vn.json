@@ -1801,5 +1801,15 @@
         "plain_image_hint": "Ảnh nằm trên một dòng riêng dạng ![](media:...)",
         "switch_title": "Đổi chế độ soạn?",
         "switch_content": "Một số định dạng có thể bị mất khi chuyển chế độ. Chữ và ảnh vẫn được giữ."
+    },
+    "review": {
+        "interval": {
+            "decimal": ",",
+            "minutes": "{n} phút",
+            "hours": "{n} giờ",
+            "days": "{n} ngày",
+            "months": "{n} tháng",
+            "years": "{n} năm"
+        }
     }
 }

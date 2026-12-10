@@ -1801,5 +1801,15 @@
         "plain_image_hint": "Images sit on their own line as ![](media:...)",
         "switch_title": "Switch editing mode?",
         "switch_content": "Some formatting may be lost when switching. Text and images are kept."
+    },
+    "review": {
+        "interval": {
+            "decimal": ".",
+            "minutes": "{n} min",
+            "hours": "{n} h",
+            "days": "{n} d",
+            "months": "{n} mo",
+            "years": "{n} y"
+        }
     }
 }
