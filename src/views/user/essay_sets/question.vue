@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { computed, onMounted, reactive, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Modal, message } from "ant-design-vue";
@@ -12,7 +12,8 @@ import type {
     EssayQuestion,
     EssaySetDetail,
 } from "@/models/response/essay_set/essaySet";
-import type { MediaMap } from "@/services/EssayContentService";
+import { replaceMediaMap, type MediaMap } from "@/services/EssayContentService";
+import { useSignedImageRefresh } from "@/shared/composables/useSignedImageRefresh";
 import {
     ESSAY_MAX_LENGTH,
     isEssayContentEmpty,
@@ -29,8 +30,6 @@ import RichContent from "@/shared/components/Common/RichContent.vue";
  * câu trả lời ẩn danh của người khác (20 bài / trang, mới nhất trước).
  */
 const PAGE_SIZE = 20;
-const STALE_AFTER_MS = 10 * 60 * 1000; // link ảnh có hạn: quay lại tab sau 10 phút thì tải lại
-const IMAGE_RETRY_MS = 60 * 1000; // ảnh lỗi tải: tải lại tối đa 1 lần / phút
 
 const route = useRoute();
 const router = useRouter();
@@ -47,8 +46,12 @@ const notFound = ref(false);
 const detail = ref<EssaySetDetail | null>(null);
 const answers = ref<EssayAnswerPage | null>(null);
 const pageNumber = ref(1);
-// ảnh của đề + câu trả lời + ảnh vừa upload
+// ảnh của đề + câu trả lời + ảnh vừa upload (dựng lại mỗi lần tải: ảnh server bỏ thì biến mất)
 const media = reactive<MediaMap>({});
+let detailMedia: MediaMap = {};
+let answersMedia: MediaMap = {};
+const uploadedMedia: MediaMap = {};
+const rebuildMedia = () => replaceMediaMap(media, uploadedMedia, detailMedia, answersMedia);
 
 const questions = computed<EssayQuestion[]>(() =>
     [...(detail.value?.questions ?? [])].sort((a, b) => a.order - b.order),
@@ -68,13 +71,12 @@ const mine = computed<EssayAnswer | null>(() => answers.value?.mine ?? null);
 const others = computed<EssayAnswer[]>(() => answers.value?.others.items ?? []);
 const othersTotal = computed(() => answers.value?.others.totalCount ?? 0);
 
-let lastLoadedAt = 0;
-
 const loadDetail = async () => {
     const result = await ApiEssaySet.GetDetail(essaySetId.value);
     if (!result?.data?.success) throw new Error("detail");
     detail.value = result.data.data as EssaySetDetail;
-    Object.assign(media, detail.value.media ?? {});
+    detailMedia = detail.value.media ?? {};
+    rebuildMedia();
 };
 
 const loadAnswers = async () => {
@@ -85,7 +87,8 @@ const loadAnswers = async () => {
     if (!result?.data?.success) throw new Error("answers");
     const data = result.data.data as EssayAnswerPage;
     answers.value = data;
-    Object.assign(media, data.media ?? {});
+    answersMedia = data.media ?? {};
+    rebuildMedia();
     // trang hiện tại vượt quá tổng số trang (bài cuối trang vừa bị xoá) -> lùi về trang cuối
     if (data.others.totalCount > 0 && pageNumber.value > data.others.totalPages) {
         pageNumber.value = data.others.totalPages;
@@ -98,7 +101,7 @@ const loadAll = async () => {
     try {
         await Promise.all([loadDetail(), loadAnswers()]);
         notFound.value = !question.value;
-        lastLoadedAt = Date.now();
+        markLoaded();
     } catch (error) {
         // lỗi có mã đã hiện ở interceptor
         notFound.value = true;
@@ -110,7 +113,7 @@ const loadAll = async () => {
 const reloadAnswers = async () => {
     try {
         await loadAnswers();
-        lastLoadedAt = Date.now();
+        markLoaded();
     } catch (error) {
         // giữ dữ liệu cũ
     }
@@ -206,7 +209,10 @@ const deleteMine = () => {
     });
 };
 
-const onDraftMedia = (value: MediaMap) => Object.assign(media, value);
+const onDraftMedia = (value: MediaMap) => {
+    Object.assign(uploadedMedia, value);
+    rebuildMedia();
+};
 //#endregion
 
 //#region trình bày
@@ -234,21 +240,8 @@ const goToLogin = () => {
 //#endregion
 
 //#region link ảnh hết hạn
-let lastImageRetryAt = 0;
 const rootRef = ref<HTMLElement | null>(null);
-
-const onVisibilityChange = () => {
-    if (document.visibilityState !== "visible") return;
-    if (Date.now() - lastLoadedAt >= STALE_AFTER_MS) void loadAll();
-};
-
-// sự kiện error của <img> không nổi bọt: nghe ở pha capture
-const onImageError = (event: Event) => {
-    if ((event.target as HTMLElement | null)?.tagName !== "IMG") return;
-    if (Date.now() - lastImageRetryAt < IMAGE_RETRY_MS) return;
-    lastImageRetryAt = Date.now();
-    void loadAll();
-};
+const { markLoaded } = useSignedImageRefresh(rootRef, () => loadAll());
 //#endregion
 
 watch(
@@ -264,15 +257,8 @@ watch(
 
 onMounted(async () => {
     emit("updateSidebar", "essay");
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    rootRef.value?.addEventListener("error", onImageError, true);
     await loadAll();
     if (isLoggedIn.value) ensureNewDraft();
-});
-
-onBeforeUnmount(() => {
-    document.removeEventListener("visibilitychange", onVisibilityChange);
-    rootRef.value?.removeEventListener("error", onImageError, true);
 });
 </script>
 

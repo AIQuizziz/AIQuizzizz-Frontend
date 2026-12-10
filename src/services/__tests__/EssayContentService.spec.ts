@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
     renderEssayContent,
+    replaceMediaMap,
     toDisplay,
     toStorage,
     type MediaMap,
@@ -93,5 +94,45 @@ describe("renderEssayContent", () => {
                 expect(body.querySelector("img")).toBeNull();
             }
         }
+    });
+});
+
+describe("external images", () => {
+    const EVIL = "https://evil.test/pixel.png";
+
+    it("drops images that are not media refs in every format", () => {
+        const md = renderEssayContent(`a\n\n![](${EVIL})\n\n![](media:${G1})`, "Markdown", media);
+        const html = renderEssayContent(
+            `<p>a</p><img src="${EVIL}"><img src="media:${G1}">`,
+            "Html",
+            media,
+        );
+        const plain = renderEssayContent(`a\n![](${EVIL})\n![](media:${G1})`, "PlainText", media);
+        for (const rendered of [md, html, plain]) {
+            const imgs = [...parse(rendered.value).querySelectorAll("img")];
+            expect(imgs.map((img) => img.getAttribute("src"))).toEqual([URL1]);
+        }
+    });
+});
+
+describe("toStorage with stale URLs", () => {
+    it("maps any signed URL of an image key back to media:<guid>", () => {
+        const stale = `https://h.test/img/${G1}.webp?X-Amz-Signature=old&ttl=1`;
+        expect(toStorage(`<img src="${stale.replace(/&/g, "&amp;")}">`, media)).toBe(
+            `<img src="media:${G1}">`,
+        );
+        expect(toStorage(`![](https://h.test/b/img/${G2.toUpperCase()}.jpg?a=b)`, {})).toBe(
+            `![](media:${G2})`,
+        );
+    });
+});
+
+describe("replaceMediaMap", () => {
+    it("keeps the same object, drops keys no source has any more", () => {
+        const target: MediaMap = { [G1]: "old", [G2]: "gone" };
+        const same = target;
+        replaceMediaMap(target, { [G1]: "upload" }, { [G1]: "new" }, null);
+        expect(same).toBe(target);
+        expect(target).toEqual({ [G1]: "new" });
     });
 });

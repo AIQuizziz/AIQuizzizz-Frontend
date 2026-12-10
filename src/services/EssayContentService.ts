@@ -27,6 +27,16 @@ const HTML_IMAGE_REF =
 const lookup = (media: MediaMap, guid: string): string | undefined =>
     media[guid] ?? media[guid.toLowerCase()];
 
+/**
+ * Thay toàn bộ map (giữ nguyên object reactive) bằng hợp của các nguồn: guid server không còn trả
+ * (ảnh bị xoá / vi phạm) thì biến mất thay vì giữ URL cũ
+ */
+export const replaceMediaMap = (target: MediaMap, ...sources: (MediaMap | null | undefined)[]) => {
+    const next: MediaMap = Object.assign({}, ...sources.map((source) => source ?? {}));
+    for (const key of Object.keys(target)) if (!(key in next)) delete target[key];
+    Object.assign(target, next);
+};
+
 /** Bỏ hẳn ảnh không còn trong map (đã xoá / vi phạm / chưa ký được) */
 export const stripMissingRefs = (content: string, media: MediaMap): string =>
     content
@@ -42,7 +52,14 @@ export const toDisplay = (content: string, media: MediaMap): string =>
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** URL -> media:<guid> (trước khi gửi lên server). So khớp đúng chuỗi URL, kể cả dạng `&amp;` của editor */
+// URL ký của một ảnh (img/<guid>.webp|jpg + query), kể cả URL cũ đã hết hạn / đã được ký lại
+const SIGNED_IMAGE_URL =
+    /https?:\/\/[^\s"'()<>]*?\/img\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\.(?:webp|jpg)(?:\?[^\s"'()<>]*)?/g;
+
+/**
+ * URL -> media:<guid> (trước khi gửi lên server). So khớp đúng URL trong map (kể cả dạng `&amp;` của editor),
+ * rồi mọi URL ký khác của ảnh (map được làm mới khi editor đang mở -> URL cũ vẫn còn trong nội dung)
+ */
 export const toStorage = (content: string, media: MediaMap): string => {
     let result = content ?? "";
     for (const [guid, url] of Object.entries(media)) {
@@ -55,7 +72,10 @@ export const toStorage = (content: string, media: MediaMap): string => {
             );
         }
     }
-    return result;
+    return result.replace(
+        SIGNED_IMAGE_URL,
+        (_whole, guid: string) => `media:${guid.toLowerCase()}`,
+    );
 };
 
 const escapeHtml = (text: string) =>
@@ -83,6 +103,28 @@ export const renderEssayContent = (
     options: Pick<RenderOptions, "copyLabel" | "copiedLabel"> = {},
 ): RenderedContent => {
     const display = toDisplay(content ?? "", media);
-    if (normalizeTextFormat(format) === "PlainText") return renderPlainText(display);
-    return renderContent(display, format, { ...options, allowImages: true });
+    const rendered =
+        normalizeTextFormat(format) === "PlainText"
+            ? renderPlainText(display)
+            : renderContent(display, format, { ...options, allowImages: true });
+    return keepKnownImages(rendered, media);
+};
+
+/**
+ * Chỉ giữ ảnh có URL do server ký (có trong map): ảnh từ trang ngoài không qua kiểm duyệt / giới hạn gói,
+ * và lộ IP người xem cho bên thứ ba
+ */
+const keepKnownImages = (rendered: RenderedContent, media: MediaMap): RenderedContent => {
+    if (rendered.kind !== "html" || !/<img\b/i.test(rendered.value)) return rendered;
+    const allowed = new Set(Object.values(media));
+    const template = document.createElement("template");
+    template.innerHTML = rendered.value;
+    let removed = false;
+    template.content.querySelectorAll("img").forEach((img) => {
+        if (!allowed.has(img.getAttribute("src") ?? "")) {
+            img.remove();
+            removed = true;
+        }
+    });
+    return removed ? { kind: "html", value: template.innerHTML } : rendered;
 };

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from "vue";
+import { useSignedImageRefresh } from "@/shared/composables/useSignedImageRefresh";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Modal, message } from "ant-design-vue";
@@ -8,7 +9,7 @@ import { VueDraggable } from "vue-draggable-plus";
 import ApiEssaySet from "@/api/ApiEssaySet";
 import VISIBILITY from "@/constants/visibility";
 import type { EssayQuestion, EssaySetDetail } from "@/models/response/essay_set/essaySet";
-import type { MediaMap } from "@/services/EssayContentService";
+import { replaceMediaMap, type MediaMap } from "@/services/EssayContentService";
 import {
     ESSAY_MAX_LENGTH,
     defaultEssayFormat,
@@ -36,11 +37,18 @@ const loading = ref(true);
 const notFound = ref(false);
 const detail = ref<EssaySetDetail | null>(null);
 const questions = ref<EssayQuestion[]>([]);
-// bản đồ ảnh: của server + ảnh vừa upload trong editor
+// bản đồ ảnh: của server + ảnh vừa upload trong editor (dựng lại mỗi lần tải)
 const media = reactive<MediaMap>({});
+let serverMedia: MediaMap = {};
+const uploadedMedia: MediaMap = {};
+const rebuildMedia = () => replaceMediaMap(media, uploadedMedia, serverMedia);
 
 const canEdit = computed(() => !!detail.value?.canEdit);
 const canDelete = computed(() => !!detail.value?.canDelete);
+
+// link ảnh có hạn: quay lại tab sau 10 phút / ảnh lỗi tải -> tải lại
+const rootRef = ref<HTMLElement | null>(null);
+const { markLoaded } = useSignedImageRefresh(rootRef, () => getData());
 
 const getData = async () => {
     loading.value = true;
@@ -53,8 +61,10 @@ const getData = async () => {
         const data = result.data.data as EssaySetDetail;
         detail.value = data;
         questions.value = [...data.questions].sort((a, b) => a.order - b.order);
-        Object.assign(media, data.media ?? {});
+        serverMedia = data.media ?? {};
+        rebuildMedia();
         notFound.value = false;
+        markLoaded();
     } catch (error) {
         // lỗi đã hiện toast ở interceptor
         notFound.value = true;
@@ -111,7 +121,10 @@ const cancelDraft = () => {
     draft.value = null;
 };
 
-const onDraftMedia = (value: MediaMap) => Object.assign(media, value);
+const onDraftMedia = (value: MediaMap) => {
+    Object.assign(uploadedMedia, value);
+    rebuildMedia();
+};
 
 const saveDraft = async () => {
     if (!draft.value || saving.value) return;
@@ -220,7 +233,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="page-container">
+    <div ref="rootRef" class="page-container">
         <RouterLink :to="{ name: 'User_EssaySet' }" class="essay-back">
             <i class="bx bx-left-arrow-alt"></i>
             {{ $t("essay_sets.back_to_list") }}
