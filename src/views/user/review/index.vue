@@ -157,14 +157,18 @@ const loadSession = async () => {
     }
 };
 
+// thẻ server đã từ chối chấm (vd: câu bị xoá / thành nháp): không đưa lại vào phiên khi tải thêm
+const rejectedIds = new Set<string>();
+
 // hết thẻ: tải lại phiên một lần (có thể còn thẻ mới / thẻ ôn ngoài lô vừa tải); vẫn rỗng -> màn hình xong
 const refillQueue = async () => {
     try {
         const data = await fetchSession();
         if (data) {
             session.value = { dayEndUtc: data.dayEndUtc, title: data.title };
-            trackCards(data.cards);
-            queue.append(data.cards);
+            const cards = data.cards.filter((c) => !rejectedIds.has(c.question.id));
+            trackCards(cards);
+            queue.append(cards);
             queue.next();
         }
     } catch (error: any) {
@@ -244,6 +248,7 @@ const onRate = async (rating: ReviewRating) => {
         const status: number | undefined = error?.response?.status;
         if (status && status >= 400 && status < 500) {
             // server từ chối thẻ này (vd: câu đã bị xoá): bỏ qua, sang thẻ kế tiếp
+            rejectedIds.add(card.question.id);
             if (queue.next()) showCurrent();
             else await refillQueue();
             return;

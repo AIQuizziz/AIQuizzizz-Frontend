@@ -39,7 +39,9 @@ const quiz_data = ref<QuestionSet[]>([]);
 
 // số câu mới / đến hạn của các bộ đang hiện: một lần gọi cho cả trang
 const review_counts = ref<Record<string, ReviewCountItem>>({});
+let reviewCountsRequest = 0; // lật trang nhanh: chỉ nhận phản hồi của lần gọi mới nhất
 const loadReviewCounts = async () => {
+    const request = ++reviewCountsRequest;
     const ids = quiz_data.value.map((x) => x.id);
     if (ids.length === 0) {
         review_counts.value = {};
@@ -47,6 +49,7 @@ const loadReviewCounts = async () => {
     }
     try {
         const result = await ApiReview.getCounts(ids, []);
+        if (request !== reviewCountsRequest) return;
         if (result.data.success) {
             const items: ReviewCountItem[] = result.data.data.sets;
             review_counts.value = Object.fromEntries(items.map((x) => [x.id, x]));
