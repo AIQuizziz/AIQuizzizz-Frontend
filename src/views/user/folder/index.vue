@@ -10,6 +10,9 @@ import { useAuthStore } from "@/stores/AuthStore";
 import { useRoute, useRouter } from "vue-router";
 
 import Input from "@/shared/components/Common/Input.vue";
+import ApiReview from "@/api/ApiReview";
+import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
+import type { ReviewCountItem } from "@/models/response/review/review";
 import { message } from "ant-design-vue";
 
 const route = useRoute();
@@ -39,6 +42,33 @@ const pageParams = reactive({
     statusFilter: false, //serve as a flag to check if pageParams is in url
 });
 const loading = ref(false);
+
+// số câu mới / đến hạn của các thư mục đang hiện: một lần gọi cho cả trang
+const review_counts = ref<Record<string, ReviewCountItem>>({});
+let reviewCountsRequest = 0; // lật trang nhanh: chỉ nhận phản hồi của lần gọi mới nhất
+const loadReviewCounts = async () => {
+    const request = ++reviewCountsRequest;
+    const ids = folder_data.value.map((x) => x.folderTestId);
+    if (ids.length === 0) {
+        review_counts.value = {};
+        return;
+    }
+    try {
+        const result = await ApiReview.getCounts([], ids);
+        if (request !== reviewCountsRequest) return;
+        if (result.data.success) {
+            const items: ReviewCountItem[] = result.data.data.folders;
+            review_counts.value = Object.fromEntries(items.map((x) => [x.id, x]));
+        }
+    } catch {
+        review_counts.value = {};
+    }
+};
+
+const onRedirectToReview = (folderId: string) => {
+    router.push({ name: "User_Review", query: { scope: "Folder", id: folderId } });
+};
+
 const getData = async () => {
     try {
         loading.value = true;
@@ -46,6 +76,7 @@ const getData = async () => {
         if (result.data.success) {
             let resultData = result.data.data;
             folder_data.value = resultData.items;
+            loadReviewCounts();
             pageParams.pageNumber = resultData.pageNumber;
             pageParams.pageSize = resultData.pageSize;
             pageParams.totalCount = resultData.totalCount;
@@ -253,7 +284,29 @@ onMounted(async () => {
                                 <div class="folder-top"></div>
                                 <div class="folder-body"></div>
                             </div>
-                            <div class="folder-name">{{ folder.name }}</div>
+                            <div class="folder-name">
+                                {{ folder.name }}
+                                <div
+                                    v-if="review_counts[folder.folderTestId]"
+                                    class="folder-review"
+                                >
+                                    <ReviewCountBadge
+                                        :counts="review_counts[folder.folderTestId]"
+                                    />
+                                    <a-button
+                                        v-if="
+                                            review_counts[folder.folderTestId].new +
+                                                review_counts[folder.folderTestId].due >
+                                            0
+                                        "
+                                        size="small"
+                                        class="folder-review-btn"
+                                        @click.stop="onRedirectToReview(folder.folderTestId)"
+                                    >
+                                        {{ $t("review.start") }}
+                                    </a-button>
+                                </div>
+                            </div>
                         </div>
                     </template>
                     <template v-else>
@@ -428,6 +481,20 @@ onMounted(async () => {
     height: 88%;
     border-radius: var(--ui-r-xs);
     background: var(--main-color);
+}
+
+.folder-review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-weight: 400;
+}
+
+.folder-review-btn {
+    color: var(--main-color);
+    border-color: var(--main-color);
 }
 
 .folder-name {

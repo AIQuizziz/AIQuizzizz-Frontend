@@ -546,7 +546,8 @@
         "tabs": {
             "account": "Tài khoản",
             "subscription": "Gói đăng ký",
-            "billing": "Giao dịch"
+            "billing": "Giao dịch",
+            "review": "Ôn tập"
         },
         "profile": {
             "title": "Thông tin hồ sơ",
@@ -1801,5 +1802,75 @@
         "plain_image_hint": "Ảnh nằm trên một dòng riêng dạng ![](media:...)",
         "switch_title": "Đổi chế độ soạn?",
         "switch_content": "Một số định dạng có thể bị mất khi chuyển chế độ. Chữ và ảnh vẫn được giữ."
+    },
+    "review": {
+        "interval": {
+            "decimal": ",",
+            "minutes": "{n} phút",
+            "hours": "{n} giờ",
+            "days": "{n} ngày",
+            "months": "{n} tháng",
+            "years": "{n} năm"
+        },
+        "scope": {
+            "set": "Bộ câu hỏi",
+            "folder": "Thư mục",
+            "due": "Tất cả câu đến hạn"
+        },
+        "remaining": {
+            "new": "Mới",
+            "learning": "Đang học",
+            "review": "Ôn"
+        },
+        "rating": {
+            "again": "Lại",
+            "hard": "Khó",
+            "good": "Được",
+            "easy": "Dễ",
+            "next": "Tiếp"
+        },
+        "buttons": {
+            "show_answer": "Hiện đáp án",
+            "check": "Kiểm tra",
+            "dont_know": "Không biết",
+            "back": "Về trang trước"
+        },
+        "result": {
+            "correct": "Chính xác!",
+            "wrong": "Sai!",
+            "skipped": "Đã xem đáp án"
+        },
+        "explanation": "Giải thích",
+        "answer_placeholder": "Nhập đáp án...",
+        "answer_failed": "Chưa lưu được câu trả lời. Bấm lại để thử lại.",
+        "shortcuts_hint": "Space / Enter: tiếp tục · 1–4: chấm",
+        "done": {
+            "title": "Xong phần hôm nay",
+            "reviewed": "Số thẻ đã ôn: {n}",
+            "again": "Số lần \"Lại\": {n}",
+            "empty": "Hiện chưa có thẻ nào cần ôn.",
+            "learning_later": "Một số thẻ đang học sẽ đến hạn lại trong hôm nay."
+        },
+        "badge": {
+            "counts": "Mới {new} · Đến hạn {due}",
+            "nothing": "Không có gì cần ôn"
+        },
+        "start": "Ôn tập",
+        "filter": "Đang ôn",
+        "dashboard": {
+            "title": "Ôn tập hôm nay",
+            "summary": "{due} câu đến hạn ở {sets} bộ",
+            "none": "Không có câu nào đến hạn",
+            "review_all": "Ôn tất cả"
+        },
+        "settings": {
+            "title": "Ôn tập ngắt quãng",
+            "new_per_day": "Câu mới mỗi ngày",
+            "max_reviews_per_day": "Lượt ôn tối đa mỗi ngày",
+            "time_zone": "Múi giờ",
+            "time_zone_hint": "Ngày ôn mới bắt đầu lúc 4 giờ sáng theo múi giờ này.",
+            "save": "Lưu",
+            "saved": "Đã lưu cài đặt ôn tập"
+        }
     }
 }

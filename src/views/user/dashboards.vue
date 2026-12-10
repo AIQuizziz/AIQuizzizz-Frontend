@@ -10,6 +10,8 @@ import { useRouter } from "vue-router";
 import { useAuthStore } from "@/stores/AuthStore";
 
 import Input from "@/shared/components/Common/Input.vue";
+import ApiReview from "@/api/ApiReview";
+import type { ReviewDueSummary } from "@/models/response/review/review";
 import { useI18n } from "vue-i18n";
 
 const emit = defineEmits(["updateSidebar"]);
@@ -146,13 +148,28 @@ const onRedirectToCreate = () => {
 };
 //#endregion
 
+// ô "Ôn tập hôm nay": tổng câu đến hạn trên mọi bộ
+const review_due = ref<ReviewDueSummary | null>(null);
+const getReviewDue = async () => {
+    try {
+        const result = await ApiReview.getDue();
+        if (result.data.success) review_due.value = result.data.data;
+    } catch {
+        review_due.value = null;
+    }
+};
+
+const onReviewAll = () => {
+    router.push({ name: "User_Review", query: { scope: "Due" } });
+};
+
 onMounted(async () => {
     document.addEventListener("click", handleMouseClickOutside);
     const sidebarActiveItem = "dashboard";
     emit("updateSidebar", sidebarActiveItem);
 
     // tải song song: hai section có dữ liệu cùng lúc
-    await Promise.all([getData(), getPublicQuizData()]);
+    await Promise.all([getData(), getPublicQuizData(), getReviewDue()]);
 });
 </script>
 
@@ -201,6 +218,33 @@ onMounted(async () => {
                         </div>
                     </div>
                 </div>
+            </div>
+            <div v-if="review_due" class="content-item review-due">
+                <div class="review-due-text">
+                    <i class="bx bx-revision"></i>
+                    <div>
+                        <div class="review-due-title">{{ $t("review.dashboard.title") }}</div>
+                        <div class="review-due-summary">
+                            {{
+                                review_due.due > 0
+                                    ? $t("review.dashboard.summary", {
+                                          due: review_due.due,
+                                          sets: review_due.setCount,
+                                      })
+                                    : $t("review.dashboard.none")
+                            }}
+                        </div>
+                    </div>
+                </div>
+                <a-button
+                    v-if="review_due.due > 0"
+                    type="primary"
+                    class="main-color-btn"
+                    size="large"
+                    @click="onReviewAll"
+                >
+                    {{ $t("review.dashboard.review_all") }}
+                </a-button>
             </div>
             <div class="content-item">
                 <div class="content-item-title">
@@ -320,6 +364,33 @@ onMounted(async () => {
     </div>
 </template>
 <style scoped>
+.review-due {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.review-due-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.review-due-text > i {
+    font-size: 28px;
+    color: var(--main-color);
+}
+
+.review-due-title {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.review-due-summary {
+    color: var(--c-text-muted);
+}
+
 .content-item {
     padding: 20px;
 }

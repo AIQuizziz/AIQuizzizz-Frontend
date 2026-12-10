@@ -6,16 +6,18 @@ import type { Component } from "vue";
 import Account from "@/views/user/settings/account.vue";
 import Subscription from "@/views/user/settings/subscription.vue";
 import Billing from "@/views/user/settings/billing.vue";
+import Review from "@/views/user/settings/review.vue";
 
 import { useI18n } from "vue-i18n";
 const { t } = useI18n();
 
-type TabKey = "Account" | "Subscription" | "Billing";
+type TabKey = "Account" | "Subscription" | "Billing" | "Review";
 
 const tabs = ref<{ key: TabKey; tab: string }[]>([
     { key: "Account", tab: "account" },
     { key: "Subscription", tab: "subscription" },
     { key: "Billing", tab: "billing" },
+    { key: "Review", tab: "review" },
 ]);
 
 //record = dictionary
@@ -23,6 +25,7 @@ const tab_component: Record<TabKey, Component> = {
     Account,
     Subscription,
     Billing,
+    Review,
 };
 
 const route = useRoute();

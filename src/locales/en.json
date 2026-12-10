@@ -546,7 +546,8 @@
         "tabs": {
             "account": "Account",
             "subscription": "Subscription",
-            "billing": "Billing"
+            "billing": "Billing",
+            "review": "Review"
         },
         "profile": {
             "title": "Profile Information",
@@ -1801,5 +1802,75 @@
         "plain_image_hint": "Images sit on their own line as ![](media:...)",
         "switch_title": "Switch editing mode?",
         "switch_content": "Some formatting may be lost when switching. Text and images are kept."
+    },
+    "review": {
+        "interval": {
+            "decimal": ".",
+            "minutes": "{n} min",
+            "hours": "{n} h",
+            "days": "{n} d",
+            "months": "{n} mo",
+            "years": "{n} y"
+        },
+        "scope": {
+            "set": "Question set",
+            "folder": "Folder",
+            "due": "All due cards"
+        },
+        "remaining": {
+            "new": "New",
+            "learning": "Learning",
+            "review": "Review"
+        },
+        "rating": {
+            "again": "Again",
+            "hard": "Hard",
+            "good": "Good",
+            "easy": "Easy",
+            "next": "Next"
+        },
+        "buttons": {
+            "show_answer": "Show answer",
+            "check": "Check",
+            "dont_know": "Don't know",
+            "back": "Go back"
+        },
+        "result": {
+            "correct": "Correct!",
+            "wrong": "Wrong!",
+            "skipped": "Answer shown"
+        },
+        "explanation": "Explanation",
+        "answer_placeholder": "Enter your answer...",
+        "answer_failed": "Could not save your answer. Press again to retry.",
+        "shortcuts_hint": "Space / Enter: continue · 1–4: rate",
+        "done": {
+            "title": "Done for today",
+            "reviewed": "Cards reviewed: {n}",
+            "again": "\"Again\" presses: {n}",
+            "empty": "Nothing to review right now.",
+            "learning_later": "Some learning cards will be due again later today."
+        },
+        "badge": {
+            "counts": "New {new} · Due {due}",
+            "nothing": "Nothing to review"
+        },
+        "start": "Review",
+        "filter": "Reviewing",
+        "dashboard": {
+            "title": "Today's review",
+            "summary": "{due} cards due in {sets} sets",
+            "none": "No cards due",
+            "review_all": "Review all"
+        },
+        "settings": {
+            "title": "Spaced review",
+            "new_per_day": "New cards per day",
+            "max_reviews_per_day": "Maximum reviews per day",
+            "time_zone": "Time zone",
+            "time_zone_hint": "A new review day starts at 4 a.m. in this time zone.",
+            "save": "Save",
+            "saved": "Review settings saved"
+        }
     }
 }

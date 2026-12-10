@@ -4,6 +4,9 @@ import ApiFolder from "@/api/ApiFolder";
 import { ref, onMounted, reactive, computed, onUpdated, h, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Validator from "@/services/Validator";
+import ApiReview from "@/api/ApiReview";
+import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
+import type { ReviewCountItem } from "@/models/response/review/review";
 
 import type { Folder } from "@/models/response/folder/folder";
 import type { FolderQuestionSet } from "@/models/response/folder/folder";
@@ -36,6 +39,21 @@ const pageParams = reactive({
 
 const question_set_data = ref<FolderQuestionSet[]>([]);
 const loading = ref(false);
+// số câu mới / đến hạn của cả thư mục (ôn tập ngắt quãng)
+const review_counts = ref<ReviewCountItem | null>(null);
+const loadReviewCounts = async () => {
+    try {
+        const result = await ApiReview.getCounts([], [folderId.value.toString()]);
+        if (result.data.success) review_counts.value = result.data.data.folders[0] ?? null;
+    } catch {
+        review_counts.value = null;
+    }
+};
+
+const onRedirectToReview = () => {
+    router.push({ name: "User_Review", query: { scope: "Folder", id: folderId.value.toString() } });
+};
+
 const getData = async () => {
     try {
         loading.value = true;
@@ -53,6 +71,7 @@ const getData = async () => {
             let resultData = result.data.data;
             question_set_data.value = resultData.questionSets.items;
             folderData.value.name = resultData.folderName;
+            loadReviewCounts();
 
             pageParams.pageNumber = resultData.questionSets.pageNumber;
             pageParams.pageSize = resultData.questionSets.pageSize;
@@ -311,6 +330,17 @@ onMounted(async () => {
                 <span>{{ $t("folder_detail.title") }}</span> <br />
             </div>
             <div class="title-button-container">
+                <ReviewCountBadge :counts="review_counts" />
+                <a-button
+                    v-if="review_counts && review_counts.new + review_counts.due > 0"
+                    type="primary"
+                    class="ms-3 main-color-btn"
+                    size="large"
+                    @click="onRedirectToReview"
+                >
+                    <i class="me-2 bx bx-revision"></i>
+                    {{ $t("review.start") }}
+                </a-button>
                 <a-button
                     type="primary"
                     class="ms-3 main-color-btn"
