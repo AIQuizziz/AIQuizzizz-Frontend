@@ -309,7 +309,28 @@
             "discard_content": "Nội dung chưa lưu sẽ bị mất."
         },
         "question": {
-            "placeholder": "Trang câu hỏi tự luận đang được xây dựng"
+            "back_to_set": "Về bộ tự luận",
+            "not_found": "Không tìm thấy câu hỏi hoặc bạn không có quyền xem",
+            "previous": "Câu trước",
+            "next": "Câu sau",
+            "your_answer": "Bài của bạn",
+            "mine_label": "Bài của bạn",
+            "edit": "Sửa",
+            "delete": "Xoá",
+            "delete_title": "Xoá bài trả lời",
+            "delete_content": "Xoá bài của bạn? Bạn có thể trả lời lại sau.",
+            "login_hint": "Đăng nhập để gửi câu trả lời của bạn.",
+            "login_to_answer": "Đăng nhập để trả lời",
+            "answer_placeholder": "Viết câu trả lời của bạn",
+            "submit": "Gửi",
+            "save": "Lưu",
+            "submitted": "Đã gửi câu trả lời",
+            "updated": "Đã lưu câu trả lời",
+            "content_required": "Câu trả lời không được để trống",
+            "edited": "đã sửa {date}",
+            "others": "Câu trả lời khác ({count})",
+            "no_others": "Chưa có ai khác trả lời câu này",
+            "anonymous": "Người dùng ẩn danh"
         }
     },
     "question_sets_index": {

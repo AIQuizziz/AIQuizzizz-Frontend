@@ -442,8 +442,10 @@ onMounted(async () => {
     align-items: center;
     gap: 6px;
     margin: 4px 0 12px;
+    padding: 0 4px;
     color: var(--c-primary-text);
     font-weight: 600;
+    text-decoration: none;
 }
 
 .content-item {
@@ -528,6 +530,7 @@ onMounted(async () => {
 .essay-open,
 .essay-icon-btn,
 .essay-drag {
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 6px;

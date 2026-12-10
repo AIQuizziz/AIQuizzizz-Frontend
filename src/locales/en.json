@@ -309,7 +309,28 @@
             "discard_content": "Unsaved content will be lost."
         },
         "question": {
-            "placeholder": "The essay question page is under construction"
+            "back_to_set": "Back to the essay set",
+            "not_found": "Question not found or you don't have access to it",
+            "previous": "Previous",
+            "next": "Next",
+            "your_answer": "Your answer",
+            "mine_label": "Your answer",
+            "edit": "Edit",
+            "delete": "Delete",
+            "delete_title": "Delete answer",
+            "delete_content": "Delete your answer? You can answer again later.",
+            "login_hint": "Log in to submit your answer.",
+            "login_to_answer": "Log in to answer",
+            "answer_placeholder": "Write your answer",
+            "submit": "Submit",
+            "save": "Save",
+            "submitted": "Answer submitted",
+            "updated": "Answer saved",
+            "content_required": "The answer cannot be empty",
+            "edited": "edited {date}",
+            "others": "Other answers ({count})",
+            "no_others": "No one else has answered this question yet",
+            "anonymous": "Anonymous user"
         }
     },
     "question_sets_index": {
