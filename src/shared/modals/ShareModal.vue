@@ -60,7 +60,7 @@ interface SharedClass {
 type Props = {
     id: string;
     name: string;
-    mode: string; //quiz //folder
+    mode: string; //quiz //folder //essay (bộ tự luận: dùng chung API chia sẻ của bộ câu hỏi)
     visibility: string;
     options: any;
 };
@@ -81,8 +81,11 @@ const openModal = async () => {
     await getSharedUser();
 };
 
+const emit = defineEmits<{ (e: "closed"): void }>();
+
 const closeModal = () => {
     visibility.value = false;
+    emit("closed");
 };
 
 defineExpose({
@@ -155,7 +158,8 @@ const getSharedUser = async () => {
     let result;
 
     switch (props.mode) {
-        case "quiz": {
+        case "quiz":
+        case "essay": {
             result = await ApiQuestionSet.GetSharedUser(props.id);
             break;
         }
@@ -221,7 +225,8 @@ const updateSharedUsers = async ({
     let result;
 
     switch (props.mode) {
-        case "quiz": {
+        case "quiz":
+        case "essay": {
             result = await ApiQuestionSet.UpdateSharedUser({
                 ...sharingFormState.value,
                 visibilityMode: selected_visibility_option.value,
@@ -322,6 +327,7 @@ const onRemoveFromClass = async (classId: string) => {
 
 //#region share public
 const getPublicShareUrl = () => {
+    if (props.mode === "essay") return appUrl(`/user/essay-set/${props.id}`);
     return appUrl(`/user/question-set/${props.id}`);
 };
 

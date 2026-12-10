@@ -186,7 +186,8 @@
             "examSchedule": "Exam schedule",
             "class": "Class",
             "settings": "Settings",
-            "folder": "Folder"
+            "folder": "Folder",
+            "essay": "Essay sets"
         },
         "buttons": {
             "signOut": "Sign out",
@@ -238,6 +239,98 @@
                 "tomorrow": "Tomorrow",
                 "upcoming": "Upcoming"
             }
+        }
+    },
+    "essay_sets": {
+        "title": "Essay question sets",
+        "sub_title": "Ask open questions and discuss through answers",
+        "tabs": {
+            "mine": "Mine",
+            "public": "Public"
+        },
+        "search_placeholder": "Search by set name ...",
+        "create_button": "Create essay set",
+        "question_count": "{count} questions",
+        "answered_count": "{count} answered",
+        "no_description": "No description yet",
+        "visibility": {
+            "Public": "Public",
+            "Private": "Private"
+        },
+        "empty_mine": "You have no essay sets yet. Create your first one!",
+        "empty_public": "No public essay sets match your search.",
+        "edit": "Edit set",
+        "delete": "Delete set",
+        "delete_title": "Delete essay set",
+        "delete_content": "Are you sure you want to delete \"{name}\"? All its questions and answers will be removed.",
+        "back_to_list": "Back to essay sets",
+        "form": {
+            "title_create": "Create essay set",
+            "title_update": "Edit essay set",
+            "sub_title": "Enter the general info of the set, questions are added in the next step",
+            "name": "Set name",
+            "name_placeholder": "e.g. History 12 review",
+            "description": "Description",
+            "description_placeholder": "A short introduction to this set",
+            "visibility": "Visibility",
+            "visibility_public": "Public",
+            "visibility_public_hint": "Anyone can find and view this set",
+            "visibility_private": "Private",
+            "visibility_private_hint": "Only you and people you share it with can view it",
+            "save_create": "Create set",
+            "save_update": "Save changes",
+            "cancel": "Cancel",
+            "name_required": "Please enter a set name",
+            "name_too_long": "Set name is limited to 200 characters",
+            "description_too_long": "Description is limited to 500 characters"
+        },
+        "detail": {
+            "not_found": "Essay set not found or you don't have access to it",
+            "share": "Share",
+            "empty": "This set has no questions yet",
+            "drag": "Drag to reorder",
+            "question_number": "Question {number}",
+            "new_question": "New question",
+            "answered": "Answered",
+            "edit_question": "Edit question",
+            "delete_question": "Delete question",
+            "delete_question_title": "Delete question",
+            "delete_question_content": "Delete question {number}? Its {count} answers will no longer be shown.",
+            "answer_count": "{count} answers",
+            "answer": "Answer",
+            "view_answers": "View answers",
+            "add_question": "Add question",
+            "question_placeholder": "Enter the question",
+            "save": "Save",
+            "saved": "Question saved",
+            "content_required": "Content cannot be empty",
+            "content_too_long": "Content can be at most {max} characters",
+            "discard_title": "Discard your draft?",
+            "discard_content": "Unsaved content will be lost."
+        },
+        "question": {
+            "back_to_set": "Back to the essay set",
+            "not_found": "Question not found or you don't have access to it",
+            "previous": "Previous",
+            "next": "Next",
+            "your_answer": "Your answer",
+            "mine_label": "Your answer",
+            "edit": "Edit",
+            "delete": "Delete",
+            "delete_title": "Delete answer",
+            "delete_content": "Delete your answer? You can answer again later.",
+            "login_hint": "Log in to submit your answer.",
+            "login_to_answer": "Log in to answer",
+            "answer_placeholder": "Write your answer",
+            "submit": "Submit",
+            "save": "Save",
+            "submitted": "Answer submitted",
+            "updated": "Answer saved",
+            "content_required": "The answer cannot be empty",
+            "edited": "edited {date}",
+            "others": "Other answers ({count})",
+            "no_others": "No one else has answered this question yet",
+            "anonymous": "Anonymous user"
         }
     },
     "question_sets_index": {
@@ -1501,7 +1594,12 @@
         "AVATAR_NOT_FOUND": "Profile photo not found",
         "QUESTION_JSON_EMPTY": "No questions found in the JSON",
         "QUESTION_JSON_INVALID": "Invalid JSON",
-        "QUESTION_JSON_TOO_LARGE": "JSON too large: up to 500 questions per import"
+        "QUESTION_JSON_TOO_LARGE": "JSON too large: up to 500 questions per import",
+        "QUESTION_SET_KIND_NOT_SUPPORTED": "This action is not available for this kind of question set",
+        "ESSAY_ALREADY_ANSWERED": "You have already answered this question",
+        "ESSAY_ANSWER_NOT_FOUND": "Answer not found",
+        "ESSAY_QUESTION_NOT_FOUND": "Essay question not found",
+        "ESSAY_MEDIA_NOT_ALLOWED": "This image cannot be used in essay content"
     },
     "message": {
         "added_successfully": "Add successfully!",
@@ -1689,5 +1787,19 @@
         "open_toc": "Open contents",
         "close_toc": "Close contents",
         "breadcrumb": "Breadcrumb"
+    },
+    "essay_editor": {
+        "mode_label": "Editing mode",
+        "mode": {
+            "PlainText": "Plain text",
+            "Markdown": "Markdown",
+            "Html": "Rich text"
+        },
+        "insert_image": "Insert image",
+        "uploading": "Uploading {percent}%",
+        "image_unsupported": "Only image files can be inserted",
+        "plain_image_hint": "Images sit on their own line as ![](media:...)",
+        "switch_title": "Switch editing mode?",
+        "switch_content": "Some formatting may be lost when switching. Text and images are kept."
     }
 }

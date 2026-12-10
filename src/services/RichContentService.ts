@@ -23,6 +23,8 @@ export interface RenderOptions {
     inline?: boolean;
     copyLabel?: string;
     copiedLabel?: string;
+    /** Cho phép thẻ <img> với src http(s) (nội dung tự luận). Mặc định false: ảnh bị bỏ */
+    allowImages?: boolean;
 }
 
 /** Chấp nhận mọi kiểu viết hoa/thường ("HTML", "MarkDown"...). null = không rõ (dữ liệu cũ) */
@@ -88,31 +90,64 @@ const FORBIDDEN_TAGS = [
     "option",
 ];
 
+const SAFE_IMAGE_SRC = /^https?:\/\//i;
+
+// bật trong lúc sanitize với allowImages (DOMPurify chạy đồng bộ). Trang khác (vd Hướng dẫn) có luật ảnh riêng
+let guardImages = false;
+
+const withImageGuard = (allowImages: boolean, sanitize: () => string): string => {
+    if (!allowImages) return sanitize();
+    guardImages = true;
+    try {
+        return sanitize();
+    } finally {
+        guardImages = false;
+    }
+};
+
 // DOMPurify là singleton: hook áp dụng cho mọi lần sanitize trong app
 DOMPurify.addHook("afterSanitizeAttributes", (node) => {
     if (node.tagName === "A" && node.hasAttribute("href")) {
         node.setAttribute("target", "_blank");
         node.setAttribute("rel", "noopener noreferrer");
     }
+    // allowImages: ảnh phải là http(s) (chặn data:, javascript:, media: còn sót)
+    if (guardImages && node.tagName === "IMG") {
+        const src = (node.getAttribute("src") ?? "").trim();
+        if (!SAFE_IMAGE_SRC.test(src)) {
+            node.remove();
+            return;
+        }
+        node.setAttribute("loading", "lazy");
+        node.setAttribute("referrerpolicy", "no-referrer");
+        node.removeAttribute("srcset");
+    }
 });
 
+const forbiddenTags = (allowImages: boolean | undefined) =>
+    allowImages ? FORBIDDEN_TAGS.filter((tag) => tag !== "img") : FORBIDDEN_TAGS;
+
 /** Html do người dùng/legacy: không cho button, data-* */
-export const sanitizeHtml = (html: string): string =>
-    DOMPurify.sanitize(html, {
-        USE_PROFILES: { html: true },
-        FORBID_TAGS: [...FORBIDDEN_TAGS, "button"],
-        FORBID_ATTR: ["style"],
-        ALLOW_DATA_ATTR: false,
-    });
+export const sanitizeHtml = (html: string, allowImages = false): string =>
+    withImageGuard(allowImages, () =>
+        DOMPurify.sanitize(html, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: [...forbiddenTags(allowImages), "button"],
+            FORBID_ATTR: ["style"],
+            ALLOW_DATA_ATTR: false,
+        }),
+    );
 
 /** Html do markdown-it sinh ra: cần giữ nút "Copy" (button + data-*) của code block */
-const sanitizeMarkdownHtml = (html: string): string =>
-    DOMPurify.sanitize(html, {
-        USE_PROFILES: { html: true },
-        FORBID_TAGS: FORBIDDEN_TAGS,
-        FORBID_ATTR: ["style"],
-        ALLOW_DATA_ATTR: true,
-    });
+const sanitizeMarkdownHtml = (html: string, allowImages = false): string =>
+    withImageGuard(allowImages, () =>
+        DOMPurify.sanitize(html, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: forbiddenTags(allowImages),
+            FORBID_ATTR: ["style"],
+            ALLOW_DATA_ATTR: true,
+        }),
+    );
 //#endregion
 
 //#region nhận diện HTML (dữ liệu cũ)
@@ -149,6 +184,7 @@ const escapeHtml = (text: string) =>
 export interface MarkdownEnv {
     copyLabel?: string;
     copiedLabel?: string;
+    allowImages?: boolean;
 }
 
 const LANGUAGE_ALIASES: Record<string, string> = { "c#": "csharp", "cs": "csharp" };
@@ -213,10 +249,14 @@ const createMarkdown = (): MarkdownItInstance => {
         return defaultLinkOpen(tokens, idx, options, env, self);
     };
 
-    // ảnh trong markdown bị tắt (không tải tài nguyên bên ngoài): hiển thị như link chữ
-    md.renderer.rules.image = (tokens, idx) => {
+    // ảnh trong markdown mặc định tắt (không tải tài nguyên bên ngoài): hiển thị như link chữ.
+    // Nội dung tự luận (allowImages) mới hiện ảnh; src vẫn được DOMPurify kiểm tra
+    md.renderer.rules.image = (tokens, idx, _options, env) => {
         const token = tokens[idx];
         const src = String(token.attrGet("src") ?? "");
+        if ((env as MarkdownEnv | undefined)?.allowImages) {
+            return `<img src="${escapeHtml(src)}" alt="${escapeHtml(token.content)}">`;
+        }
         const label = token.content || src;
         return `<a class="rc-image-link" href="${escapeHtml(src)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`;
     };
@@ -256,11 +296,14 @@ const renderUncached = (
     if (!content) return { kind: "text", value: "" };
 
     if (format === "Markdown") {
-        const env = { copyLabel: options.copyLabel, copiedLabel: options.copiedLabel } as MarkdownEnv &
-            Parameters<MarkdownItInstance["render"]>[1];
+        const env = {
+            copyLabel: options.copyLabel,
+            copiedLabel: options.copiedLabel,
+            allowImages: options.allowImages,
+        } as MarkdownEnv & Parameters<MarkdownItInstance["render"]>[1];
         const source = content.replace(/\r\n?/g, "\n");
         const html = options.inline ? getMarkdown().renderInline(source, env) : getMarkdown().render(source, env);
-        return { kind: "html", value: sanitizeMarkdownHtml(html) };
+        return { kind: "html", value: sanitizeMarkdownHtml(html, options.allowImages) };
     }
 
     // đáp án / item của câu hỏi không phải Markdown luôn là text thường
@@ -269,13 +312,13 @@ const renderUncached = (
     if (format === "PlainText") {
         // test/template cũ lưu nhầm nhãn PlainText cho nội dung HTML của editor
         return isEditorHtml(content)
-            ? { kind: "html", value: sanitizeHtml(content) }
+            ? { kind: "html", value: sanitizeHtml(content, options.allowImages) }
             : { kind: "text", value: content };
     }
 
     // Html hoặc không rõ (dữ liệu cũ)
-    return isHTMLContent(content)
-        ? { kind: "html", value: sanitizeHtml(content) }
+    return isHTMLContent(content) || (options.allowImages && /<img\s/i.test(content))
+        ? { kind: "html", value: sanitizeHtml(content, options.allowImages) }
         : { kind: "text", value: stripOuterParagraph(content) };
 };
 
@@ -291,6 +334,7 @@ export const renderContent = (
         options.inline ? "i" : "b",
         options.copyLabel ?? "",
         options.copiedLabel ?? "",
+        options.allowImages ? "img" : "",
         text,
     ].join("\u0000");
 

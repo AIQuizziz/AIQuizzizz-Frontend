@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { message } from "ant-design-vue";
 import { copyToClipboard } from "@/services/ClipboardService";
 import { highlighterReady, renderContent } from "@/services/RichContentService";
+import { renderEssayContent, type MediaMap } from "@/services/EssayContentService";
 import "@/assets/rich-content.css";
 
 /**
@@ -17,6 +18,8 @@ interface Props {
     inline?: boolean;
     /** Thẻ gốc, mặc định div (inline mode cũng dùng div + display:inline để không dính các luật CSS "span:last-of-type" của Ant) */
     tag?: string;
+    /** Nội dung tự luận: có bản đồ ảnh (guid -> URL) thì hiển thị qua renderEssayContent (cho phép ảnh) */
+    media?: MediaMap | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -24,6 +27,7 @@ const props = withDefaults(defineProps<Props>(), {
     format: null,
     inline: false,
     tag: undefined,
+    media: null,
 });
 
 const { t } = useI18n();
@@ -31,6 +35,12 @@ const { t } = useI18n();
 const rendered = computed(() => {
     // phụ thuộc vào highlighter để render lại có màu khi highlight.js tải xong
     void highlighterReady.value;
+    if (props.media) {
+        return renderEssayContent(props.content, props.format, props.media, {
+            copyLabel: t("rich_content.copy"),
+            copiedLabel: t("rich_content.copied"),
+        });
+    }
     return renderContent(props.content, props.format, {
         inline: props.inline,
         copyLabel: t("rich_content.copy"),
@@ -75,14 +85,14 @@ onBeforeUnmount(() => {
     <component
         :is="rootTag"
         v-if="rendered.kind === 'html'"
-        :class="['rich-content', inline ? 'rc-inline' : 'rc-block']"
+        :class="['rich-content', inline ? 'rc-inline' : 'rc-block', { 'rc-essay': media }]"
         @click="onClick"
         v-html="rendered.value"
     ></component>
     <component
         :is="rootTag"
         v-else
-        :class="['rich-content rc-plain', inline ? 'rc-inline' : 'rc-block']"
+        :class="['rich-content rc-plain', inline ? 'rc-inline' : 'rc-block', { 'rc-essay': media }]"
         >{{ rendered.value }}</component
     >
 </template>

@@ -6,6 +6,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Bộ câu hỏi tự luận
+- **Khu "Bộ tự luận"** (`/user/essay-set`, mục mới trên thanh bên): danh sách tab Của tôi / Công khai, tìm theo tên, phân trang; tạo / sửa bộ (tên, mô tả, Công khai / Riêng tư); chia sẻ dùng lại modal chia sẻ bộ câu hỏi (`ShareModal` mode `essay`).
+- **Trang chi tiết bộ**: câu hỏi hiển thị kèm ảnh, số câu trả lời, nhãn "Đã trả lời"; người có quyền sửa thêm / sửa (ngay trong trang) / xoá / kéo đổi thứ tự câu hỏi. Tự làm mới link ảnh như trang câu hỏi (composable `useSignedImageRefresh`).
+- **Trang câu hỏi**: đề, câu trước / sau; "Bài của bạn" (gửi, sửa, xoá rồi trả lời lại; mỗi người một bài, gửi trùng thì tải lại bài đã có); "Câu trả lời khác" ẩn danh ("Người dùng ẩn danh"), có nhãn "đã sửa", 20 bài / trang. Link ảnh có hạn: tự tải lại khi quay lại tab sau 10 phút hoặc khi ảnh lỗi tải (tối đa 1 lần / phút).
+- **`EssayEditor`**: ba chế độ Văn bản thường / Markdown / Rich text, nút "Chèn ảnh" (chỉ khi gói cho phép tải ảnh), đổi chế độ giữ chữ và ảnh. Ảnh lưu dạng `media:<guid>` (`EssayContentService.toStorage`, kể cả link ký cũ còn trong editor sau khi trang tải lại map ảnh), không lưu link có hạn; hiển thị bằng `renderEssayContent` (DOMPurify, chỉ giữ ảnh có URL do server ký trong map: ảnh từ trang ngoài bị bỏ). Map ảnh dựng lại mỗi lần tải (`replaceMediaMap`) nên ảnh đã xoá / vi phạm biến mất.
+- `RichContentService`: tuỳ chọn `allowImages` (mặc định tắt: nội dung khác vẫn không hiện ảnh); `InputEditor` prop `allowImages` (editor câu hỏi trắc nghiệm vẫn không chèn / dán được ảnh). Thêm gói `@tiptap/extension-image` 2.23.
+- i18n `essay_sets.*`, `essay_editor.*`, mã lỗi `QUESTION_SET_KIND_NOT_SUPPORTED`, `ESSAY_*`. Test: `EssayContentService.spec.ts`, `EssayEditorService.spec.ts`, bổ sung `RichContentService.spec.ts`.
+
 ### Changed — Áp dụng ngôn ngữ thiết kế mới cho toàn bộ trang
 - **Đặc tả** `docs/UI-DESIGN-LANGUAGE.md` (rút từ bản vẽ phương án 11): thẻ trắng nền xám nhạt, viền 1px, gần như không bóng, một màu nhấn, thang bo góc 6 / 8 / 10 / 12 / 16 / tròn, nút và ô nhập cao 40, trạng thái chọn / lỗi / đúng thống nhất.
 - **Lớp nền tảng** `assets/ui-refresh.css` (nạp sau `theme-overrides.css`): biến `--ui-r-*`, `--ui-shadow-*`; nút, ô nhập, select, ô tích, hộp thoại, dropdown, popover, tooltip, bảng, phân trang, tab; sidebar (nền thẻ, viền phải, mục menu bo 10, hover nhấn nhạt); thanh tab phân đoạn, hàng chọn được (`.quiz-item`, `.answer-option`), `.ui-pill` (badge trạng thái). Bảng màu sáng đổi: nền trang `#eceef3`, thẻ `#fff`, viền `#e4e4e7`, thêm `--c-surface-subtle` (giao diện tối giữ nguyên).

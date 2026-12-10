@@ -78,6 +78,14 @@
 .rich-content li > p {
     margin: 0;
 }
+/* ảnh trong nội dung tự luận (RichContent có prop media) */
+.rich-content.rc-essay img {
+    max-width: 100%;
+    max-height: 70vh;
+    height: auto;
+    vertical-align: top;
+    border-radius: var(--ui-r-sm, 8px);
+}
 .rich-content h1,
 .rich-content h2,
 .rich-content h3,

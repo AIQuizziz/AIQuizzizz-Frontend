@@ -186,7 +186,8 @@
             "examSchedule": "Lịch thi",
             "class": "Lớp học",
             "settings": "Cài đặt",
-            "folder": "Thư mục"
+            "folder": "Thư mục",
+            "essay": "Bộ tự luận"
         },
         "buttons": {
             "signOut": "Đăng xuất",
@@ -238,6 +239,98 @@
                 "tomorrow": "Ngày mai",
                 "upcoming": "Sắp tới"
             }
+        }
+    },
+    "essay_sets": {
+        "title": "Bộ câu hỏi tự luận",
+        "sub_title": "Đặt câu hỏi mở và cùng thảo luận qua các câu trả lời",
+        "tabs": {
+            "mine": "Của tôi",
+            "public": "Công khai"
+        },
+        "search_placeholder": "Tìm theo tên bộ ...",
+        "create_button": "Tạo bộ tự luận",
+        "question_count": "{count} câu hỏi",
+        "answered_count": "Đã trả lời {count}",
+        "no_description": "Chưa có mô tả",
+        "visibility": {
+            "Public": "Công khai",
+            "Private": "Riêng tư"
+        },
+        "empty_mine": "Bạn chưa có bộ tự luận nào. Hãy tạo bộ đầu tiên!",
+        "empty_public": "Chưa có bộ tự luận công khai nào khớp với tìm kiếm.",
+        "edit": "Sửa bộ",
+        "delete": "Xoá bộ",
+        "delete_title": "Xoá bộ tự luận",
+        "delete_content": "Bạn có chắc muốn xoá bộ \"{name}\"? Toàn bộ câu hỏi và câu trả lời sẽ bị xoá.",
+        "back_to_list": "Quay lại danh sách bộ tự luận",
+        "form": {
+            "title_create": "Tạo bộ tự luận",
+            "title_update": "Sửa bộ tự luận",
+            "sub_title": "Nhập thông tin chung của bộ, câu hỏi sẽ thêm ở bước sau",
+            "name": "Tên bộ",
+            "name_placeholder": "Ví dụ: Ôn tập Lịch sử 12",
+            "description": "Mô tả",
+            "description_placeholder": "Giới thiệu ngắn về bộ câu hỏi này",
+            "visibility": "Hiển thị",
+            "visibility_public": "Công khai",
+            "visibility_public_hint": "Mọi người đều tìm thấy và xem được bộ này",
+            "visibility_private": "Riêng tư",
+            "visibility_private_hint": "Chỉ bạn và người được chia sẻ mới xem được",
+            "save_create": "Tạo bộ",
+            "save_update": "Lưu thay đổi",
+            "cancel": "Huỷ",
+            "name_required": "Vui lòng nhập tên bộ",
+            "name_too_long": "Tên bộ tối đa 200 ký tự",
+            "description_too_long": "Mô tả tối đa 500 ký tự"
+        },
+        "detail": {
+            "not_found": "Không tìm thấy bộ tự luận hoặc bạn không có quyền xem",
+            "share": "Chia sẻ",
+            "empty": "Bộ này chưa có câu hỏi nào",
+            "drag": "Kéo để đổi thứ tự",
+            "question_number": "Câu {number}",
+            "new_question": "Câu hỏi mới",
+            "answered": "Đã trả lời",
+            "edit_question": "Sửa câu hỏi",
+            "delete_question": "Xoá câu hỏi",
+            "delete_question_title": "Xoá câu hỏi",
+            "delete_question_content": "Xoá câu {number}? {count} câu trả lời của câu này cũng sẽ không còn hiển thị.",
+            "answer_count": "{count} câu trả lời",
+            "answer": "Trả lời",
+            "view_answers": "Xem câu trả lời",
+            "add_question": "Thêm câu hỏi",
+            "question_placeholder": "Nhập nội dung câu hỏi",
+            "save": "Lưu",
+            "saved": "Đã lưu câu hỏi",
+            "content_required": "Nội dung không được để trống",
+            "content_too_long": "Nội dung tối đa {max} ký tự",
+            "discard_title": "Bỏ nội dung đang soạn?",
+            "discard_content": "Nội dung chưa lưu sẽ bị mất."
+        },
+        "question": {
+            "back_to_set": "Về bộ tự luận",
+            "not_found": "Không tìm thấy câu hỏi hoặc bạn không có quyền xem",
+            "previous": "Câu trước",
+            "next": "Câu sau",
+            "your_answer": "Bài của bạn",
+            "mine_label": "Bài của bạn",
+            "edit": "Sửa",
+            "delete": "Xoá",
+            "delete_title": "Xoá bài trả lời",
+            "delete_content": "Xoá bài của bạn? Bạn có thể trả lời lại sau.",
+            "login_hint": "Đăng nhập để gửi câu trả lời của bạn.",
+            "login_to_answer": "Đăng nhập để trả lời",
+            "answer_placeholder": "Viết câu trả lời của bạn",
+            "submit": "Gửi",
+            "save": "Lưu",
+            "submitted": "Đã gửi câu trả lời",
+            "updated": "Đã lưu câu trả lời",
+            "content_required": "Câu trả lời không được để trống",
+            "edited": "đã sửa {date}",
+            "others": "Câu trả lời khác ({count})",
+            "no_others": "Chưa có ai khác trả lời câu này",
+            "anonymous": "Người dùng ẩn danh"
         }
     },
     "question_sets_index": {
@@ -1501,7 +1594,12 @@
         "AVATAR_NOT_FOUND": "Không tìm thấy ảnh đại diện",
         "QUESTION_JSON_EMPTY": "Không tìm thấy câu hỏi nào trong JSON",
         "QUESTION_JSON_INVALID": "JSON không hợp lệ",
-        "QUESTION_JSON_TOO_LARGE": "JSON quá lớn: tối đa 500 câu hỏi mỗi lần nhập"
+        "QUESTION_JSON_TOO_LARGE": "JSON quá lớn: tối đa 500 câu hỏi mỗi lần nhập",
+        "QUESTION_SET_KIND_NOT_SUPPORTED": "Chức năng này không áp dụng cho loại bộ câu hỏi này",
+        "ESSAY_ALREADY_ANSWERED": "Bạn đã trả lời câu hỏi này rồi",
+        "ESSAY_ANSWER_NOT_FOUND": "Không tìm thấy câu trả lời",
+        "ESSAY_QUESTION_NOT_FOUND": "Không tìm thấy câu hỏi tự luận",
+        "ESSAY_MEDIA_NOT_ALLOWED": "Không thể dùng ảnh này trong nội dung tự luận"
     },
     "message": {
         "added_successfully": "Thêm thành công!",
@@ -1689,5 +1787,19 @@
         "open_toc": "Mở mục lục",
         "close_toc": "Đóng mục lục",
         "breadcrumb": "Đường dẫn"
+    },
+    "essay_editor": {
+        "mode_label": "Chế độ soạn",
+        "mode": {
+            "PlainText": "Văn bản thường",
+            "Markdown": "Markdown",
+            "Html": "Rich text"
+        },
+        "insert_image": "Chèn ảnh",
+        "uploading": "Đang tải ảnh {percent}%",
+        "image_unsupported": "Chỉ chèn được tệp ảnh",
+        "plain_image_hint": "Ảnh nằm trên một dòng riêng dạng ![](media:...)",
+        "switch_title": "Đổi chế độ soạn?",
+        "switch_content": "Một số định dạng có thể bị mất khi chuyển chế độ. Chữ và ảnh vẫn được giữ."
     }
 }
