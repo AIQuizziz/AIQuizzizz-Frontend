@@ -19,6 +19,9 @@ import QuestionMediaView from "@/shared/components/Media/QuestionMediaView.vue";
 import RichContent from "@/shared/components/Common/RichContent.vue";
 import FlashcardBack from "@/shared/components/Flashcard/FlashcardBack.vue";
 import Validator from "@/services/Validator";
+import ApiReview from "@/api/ApiReview";
+import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
+import type { ReviewCountItem } from "@/models/response/review/review";
 
 import { useI18n } from "vue-i18n";
 import dayjs from "dayjs";
@@ -160,6 +163,21 @@ const onOpenShareClassModal = () => {
 //#endregion
 
 //#region redirect
+// số câu mới / đến hạn của bộ (ôn tập ngắt quãng)
+const review_counts = ref<ReviewCountItem | null>(null);
+const loadReviewCounts = async () => {
+    try {
+        const result = await ApiReview.getCounts([quiz.value.id], []);
+        if (result.data.success) review_counts.value = result.data.data.sets[0] ?? null;
+    } catch {
+        review_counts.value = null;
+    }
+};
+
+const onRedirectToReview = () => {
+    router.push({ name: "User_Review", query: { scope: "Set", id: quiz.value.id } });
+};
+
 const onRedirectToLearn = () => {
     router.push({ name: "User_QuestionSet_Learn", params: { id: quiz.value.id } });
 };
@@ -321,7 +339,10 @@ onMounted(async () => {
     //format url
     await getData();
     // getData thất bại (không có id) thì không gọi rating -> tránh GET QuestionSet//Rating
-    if (quiz.value.id) getRating();
+    if (quiz.value.id) {
+        getRating();
+        loadReviewCounts();
+    }
 });
 </script>
 <template>
@@ -447,6 +468,13 @@ onMounted(async () => {
                         <div class="action-item" @click="onRedirectToTest">
                             {{ $t("detail_QS.buttons.test") }}
                             <i class="bx bx-detail"></i>
+                        </div>
+                        <div class="action-item action-item-review" @click="onRedirectToReview">
+                            <span class="d-flex flex-column">
+                                {{ $t("review.start") }}
+                                <ReviewCountBadge :counts="review_counts" />
+                            </span>
+                            <i class="bx bx-revision"></i>
                         </div>
                     </div>
                 </div>
@@ -838,6 +866,7 @@ onMounted(async () => {
 
 .action-container > .d-flex {
     gap: 12px;
+    flex-wrap: wrap;
 }
 
 .action-item {

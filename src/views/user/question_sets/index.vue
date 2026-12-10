@@ -11,6 +11,9 @@ import { useRouter, useRoute } from "vue-router";
 
 import { useI18n } from "vue-i18n";
 import Input from "@/shared/components/Common/Input.vue";
+import ApiReview from "@/api/ApiReview";
+import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
+import type { ReviewCountItem } from "@/models/response/review/review";
 
 const router = useRouter();
 const route = useRoute();
@@ -22,15 +25,40 @@ const emit = defineEmits(["updateSidebar"]);
 //#region init data
 const optionKeys = Object.values(QUESTION_SET_SHARE_MODE);
 
-const share_mode_options = computed(() =>
-    optionKeys.map((key) => ({
+const REVIEWING_FILTER = "Reviewing";
+const share_mode_options = computed(() => [
+    ...optionKeys.map((key) => ({
         label: t(`question_sets_index.credit.${key}`),
         value: key !== QUESTION_SET_SHARE_MODE.ALL ? key : "",
     })),
-);
+    { label: t("review.filter"), value: REVIEWING_FILTER },
+]);
 
 const loading = ref(false);
 const quiz_data = ref<QuestionSet[]>([]);
+
+// số câu mới / đến hạn của các bộ đang hiện: một lần gọi cho cả trang
+const review_counts = ref<Record<string, ReviewCountItem>>({});
+const loadReviewCounts = async () => {
+    const ids = quiz_data.value.map((x) => x.id);
+    if (ids.length === 0) {
+        review_counts.value = {};
+        return;
+    }
+    try {
+        const result = await ApiReview.getCounts(ids, []);
+        if (result.data.success) {
+            const items: ReviewCountItem[] = result.data.data.sets;
+            review_counts.value = Object.fromEntries(items.map((x) => [x.id, x]));
+        }
+    } catch {
+        review_counts.value = {};
+    }
+};
+
+const onRedirectToReview = (questionSetId: string) => {
+    router.push({ name: "User_Review", query: { scope: "Set", id: questionSetId } });
+};
 
 const queryToString = (value: unknown, fallback = "") =>
     Array.isArray(value) ? String(value[0] ?? fallback) : String(value ?? fallback);
@@ -66,6 +94,7 @@ const getData = async () => {
         if (result.data.success) {
             let resultData = result.data.data;
             quiz_data.value = resultData.items;
+            loadReviewCounts();
             pageParams.pageNumber = resultData.pageNumber;
             pageParams.pageSize = resultData.pageSize;
             pageParams.totalCount = resultData.totalCount;
@@ -253,6 +282,17 @@ onMounted(async () => {
                                             />
                                         </div>
                                     </div>
+                                    <div v-if="review_counts[quiz.id]" class="quiz-item-review">
+                                        <ReviewCountBadge :counts="review_counts[quiz.id]" />
+                                        <a-button
+                                            v-if="review_counts[quiz.id].new + review_counts[quiz.id].due > 0"
+                                            size="small"
+                                            class="quiz-item-review-btn"
+                                            @click.stop="onRedirectToReview(quiz.id)"
+                                        >
+                                            {{ $t("review.start") }}
+                                        </a-button>
+                                    </div>
                                     <div class="quiz-item-credit">
                                         <a-tag :color="getTagColor(quiz.visibilityMode)">
                                             {{
@@ -303,6 +343,18 @@ onMounted(async () => {
     </div>
 </template>
 <style scoped>
+.quiz-item-review {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.quiz-item-review-btn {
+    color: var(--main-color);
+    border-color: var(--main-color);
+}
+
 .content-item {
     width: 100%;
     padding: 20px;

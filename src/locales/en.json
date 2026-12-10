@@ -546,7 +546,8 @@
         "tabs": {
             "account": "Account",
             "subscription": "Subscription",
-            "billing": "Billing"
+            "billing": "Billing",
+            "review": "Review"
         },
         "profile": {
             "title": "Profile Information",
@@ -1849,6 +1850,27 @@
             "again": "\"Again\" presses: {n}",
             "empty": "Nothing to review right now.",
             "learning_later": "Some learning cards will be due again later today."
+        },
+        "badge": {
+            "counts": "New {new} · Due {due}",
+            "nothing": "Nothing to review"
+        },
+        "start": "Review",
+        "filter": "Reviewing",
+        "dashboard": {
+            "title": "Today's review",
+            "summary": "{due} cards due in {sets} sets",
+            "none": "No cards due",
+            "review_all": "Review all"
+        },
+        "settings": {
+            "title": "Spaced review",
+            "new_per_day": "New cards per day",
+            "max_reviews_per_day": "Maximum reviews per day",
+            "time_zone": "Time zone",
+            "time_zone_hint": "A new review day starts at 4 a.m. in this time zone.",
+            "save": "Save",
+            "saved": "Review settings saved"
         }
     }
 }

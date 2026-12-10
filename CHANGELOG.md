@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Ôn tập kiểu Anki (lặp lại ngắt quãng)
+- **Trang ôn tập** (`/user/review?scope=Set|Folder|Due&id=`): thẻ từ vựng lật mặt rồi tự chấm 4 mức (Lại / Khó / Được / Dễ); các loại khác (trắc nghiệm, ghép đôi, sắp xếp, điền ngắn) trả lời rồi chấm tự động: sai thì "Tiếp" (= Lại), đúng thì chọn Khó / Được / Dễ; "Không biết" hiện đáp án. Mỗi nút ghi khoảng tới lần ôn sau ("10 phút", "4 ngày", "1,5 tháng"). Thẻ đang học quay lại trong phiên sau ít nhất 3 thẻ khác. Phím tắt Space / Enter và 1–4. Hết thẻ: màn "Xong phần hôm nay" (số thẻ đã ôn, số lần "Lại").
+- **Lối vào**: Thư viện có số "Mới N · Đến hạn M" và nút Ôn tập trên mỗi bộ, thêm bộ lọc "Đang ôn"; chi tiết bộ có ô Ôn tập cạnh Learn / Luyện thi; danh sách và chi tiết thư mục có số đếm và nút Ôn tập cả thư mục; trang chủ có ô "Ôn tập hôm nay" (tổng câu đến hạn, nút "Ôn tất cả"). Số đếm lấy một lần cho cả trang.
+- **Cài đặt → Ôn tập**: số câu mới mỗi ngày, lượt ôn tối đa mỗi ngày (0–9999), múi giờ (ngày ôn bắt đầu lúc 4 giờ sáng).
+
 ### Added — Bộ câu hỏi tự luận
 - **Khu "Bộ tự luận"** (`/user/essay-set`, mục mới trên thanh bên): danh sách tab Của tôi / Công khai, tìm theo tên, phân trang; tạo / sửa bộ (tên, mô tả, Công khai / Riêng tư); chia sẻ dùng lại modal chia sẻ bộ câu hỏi (`ShareModal` mode `essay`).
 - **Trang chi tiết bộ**: câu hỏi hiển thị kèm ảnh, số câu trả lời, nhãn "Đã trả lời"; người có quyền sửa thêm / sửa (ngay trong trang) / xoá / kéo đổi thứ tự câu hỏi. Tự làm mới link ảnh như trang câu hỏi (composable `useSignedImageRefresh`).
