@@ -5,6 +5,7 @@ import { Editor, EditorContent } from "@tiptap/vue-3";
 import { StarterKit } from "@tiptap/starter-kit";
 import Underline from "@tiptap/extension-underline";
 import Placeholder from "@tiptap/extension-placeholder";
+import Image from "@tiptap/extension-image";
 
 const modelValue = defineModel("modelValue");
 const placeholder = defineModel("placeholder", { default: "" });
@@ -14,6 +15,11 @@ const html = defineModel("html");
 const isRequired = defineModel("isRequired", { default: false });
 
 const autoEscapeHtml = defineModel("autoEscapeHtml", { default: true });
+
+// chỉ editor tự luận bật: mặc định không có extension ảnh -> không chèn/dán được ảnh (editor câu hỏi trắc nghiệm)
+const props = defineProps({
+    allowImages: { type: Boolean, default: false },
+});
 
 const editor = ref(null);
 
@@ -110,6 +116,7 @@ onMounted(() => {
             Placeholder.configure({
                 placeholder: placeholder.value,
             }),
+            ...(props.allowImages ? [Image.configure({ inline: false, allowBase64: false })] : []),
         ],
         content: prepareTipTapContent(initialContent),
         onUpdate: ({ editor }) => {
@@ -148,11 +155,18 @@ watch(modelValue, async (newValue) => {
     }
 });
 
+// chèn ảnh tại vị trí con trỏ (chỉ khi allowImages)
+function insertImage(src) {
+    if (!editor.value || !props.allowImages || !src) return false;
+    return editor.value.chain().focus().setImage({ src }).run();
+}
+
 defineExpose({
     editor,
     escapeContent,
     setEditorContent,
     prepareTipTapContent,
+    insertImage,
 });
 </script>
 <template>
@@ -322,6 +336,19 @@ pre {
 
 .ProseMirror p {
     margin-bottom: 0px;
+}
+
+.ProseMirror img {
+    display: block;
+    max-width: 100%;
+    max-height: 480px;
+    height: auto;
+    margin: 6px 0;
+    border-radius: 8px;
+}
+.ProseMirror img.ProseMirror-selectednode {
+    outline: 2px solid var(--main-color);
+    outline-offset: 2px;
 }
 
 .ant-form-item-label > label {

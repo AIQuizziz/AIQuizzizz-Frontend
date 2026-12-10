@@ -2,6 +2,7 @@ import {
     renderContent,
     sanitizeHtml,
     normalizeTextFormat,
+    type RenderOptions,
     type RenderedContent,
 } from "@/services/RichContentService";
 
@@ -79,8 +80,9 @@ export const renderEssayContent = (
     content: string | null | undefined,
     format: string | null | undefined,
     media: MediaMap,
+    options: Pick<RenderOptions, "copyLabel" | "copiedLabel"> = {},
 ): RenderedContent => {
     const display = toDisplay(content ?? "", media);
     if (normalizeTextFormat(format) === "PlainText") return renderPlainText(display);
-    return renderContent(display, format, { allowImages: true });
+    return renderContent(display, format, { ...options, allowImages: true });
 };

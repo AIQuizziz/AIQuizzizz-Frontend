@@ -285,7 +285,28 @@
             "description_too_long": "Description is limited to 500 characters"
         },
         "detail": {
-            "placeholder": "The essay set detail page is under construction"
+            "not_found": "Essay set not found or you don't have access to it",
+            "share": "Share",
+            "empty": "This set has no questions yet",
+            "drag": "Drag to reorder",
+            "question_number": "Question {number}",
+            "new_question": "New question",
+            "answered": "Answered",
+            "edit_question": "Edit question",
+            "delete_question": "Delete question",
+            "delete_question_title": "Delete question",
+            "delete_question_content": "Delete question {number}? Its {count} answers will no longer be shown.",
+            "answer_count": "{count} answers",
+            "answer": "Answer",
+            "view_answers": "View answers",
+            "add_question": "Add question",
+            "question_placeholder": "Enter the question",
+            "save": "Save",
+            "saved": "Question saved",
+            "content_required": "Content cannot be empty",
+            "content_too_long": "Content can be at most {max} characters",
+            "discard_title": "Discard your draft?",
+            "discard_content": "Unsaved content will be lost."
         },
         "question": {
             "placeholder": "The essay question page is under construction"
@@ -1745,5 +1766,19 @@
         "open_toc": "Open contents",
         "close_toc": "Close contents",
         "breadcrumb": "Breadcrumb"
+    },
+    "essay_editor": {
+        "mode_label": "Editing mode",
+        "mode": {
+            "PlainText": "Plain text",
+            "Markdown": "Markdown",
+            "Html": "Rich text"
+        },
+        "insert_image": "Insert image",
+        "uploading": "Uploading {percent}%",
+        "image_unsupported": "Only image files can be inserted",
+        "plain_image_hint": "Images sit on their own line as ![](media:...)",
+        "switch_title": "Switch editing mode?",
+        "switch_content": "Some formatting may be lost when switching. Text and images are kept."
     }
 }

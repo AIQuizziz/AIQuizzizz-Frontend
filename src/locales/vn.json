@@ -285,7 +285,28 @@
             "description_too_long": "Mô tả tối đa 500 ký tự"
         },
         "detail": {
-            "placeholder": "Trang chi tiết bộ tự luận đang được xây dựng"
+            "not_found": "Không tìm thấy bộ tự luận hoặc bạn không có quyền xem",
+            "share": "Chia sẻ",
+            "empty": "Bộ này chưa có câu hỏi nào",
+            "drag": "Kéo để đổi thứ tự",
+            "question_number": "Câu {number}",
+            "new_question": "Câu hỏi mới",
+            "answered": "Đã trả lời",
+            "edit_question": "Sửa câu hỏi",
+            "delete_question": "Xoá câu hỏi",
+            "delete_question_title": "Xoá câu hỏi",
+            "delete_question_content": "Xoá câu {number}? {count} câu trả lời của câu này cũng sẽ không còn hiển thị.",
+            "answer_count": "{count} câu trả lời",
+            "answer": "Trả lời",
+            "view_answers": "Xem câu trả lời",
+            "add_question": "Thêm câu hỏi",
+            "question_placeholder": "Nhập nội dung câu hỏi",
+            "save": "Lưu",
+            "saved": "Đã lưu câu hỏi",
+            "content_required": "Nội dung không được để trống",
+            "content_too_long": "Nội dung tối đa {max} ký tự",
+            "discard_title": "Bỏ nội dung đang soạn?",
+            "discard_content": "Nội dung chưa lưu sẽ bị mất."
         },
         "question": {
             "placeholder": "Trang câu hỏi tự luận đang được xây dựng"
@@ -1745,5 +1766,19 @@
         "open_toc": "Mở mục lục",
         "close_toc": "Đóng mục lục",
         "breadcrumb": "Đường dẫn"
+    },
+    "essay_editor": {
+        "mode_label": "Chế độ soạn",
+        "mode": {
+            "PlainText": "Văn bản thường",
+            "Markdown": "Markdown",
+            "Html": "Rich text"
+        },
+        "insert_image": "Chèn ảnh",
+        "uploading": "Đang tải ảnh {percent}%",
+        "image_unsupported": "Chỉ chèn được tệp ảnh",
+        "plain_image_hint": "Ảnh nằm trên một dòng riêng dạng ![](media:...)",
+        "switch_title": "Đổi chế độ soạn?",
+        "switch_content": "Một số định dạng có thể bị mất khi chuyển chế độ. Chữ và ảnh vẫn được giữ."
     }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { isMarkdownFormat } from "@/services/ContentModeService";
+import type { MediaMap } from "@/services/EssayContentService";
 import RichContent from "./RichContent.vue";
 
 //@ts-ignore
@@ -22,6 +23,8 @@ interface Props {
     placeholder?: string;
     isRequired?: boolean;
     maxLength?: number;
+    /** Nội dung tự luận: bản đồ ảnh để khung xem trước hiện ảnh `media:<guid>` */
+    media?: MediaMap | null;
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -31,6 +34,7 @@ const props = withDefaults(defineProps<Props>(), {
     placeholder: "",
     isRequired: false,
     maxLength: 5000,
+    media: null,
 });
 
 const model = defineModel<string>({ default: "" });
@@ -103,7 +107,12 @@ const isInvalid = computed(
                 <div class="md-pane md-pane-preview">
                     <div class="md-pane-title">{{ $t("rich_content.mode.preview") }}</div>
                     <div class="md-preview-body">
-                        <RichContent v-if="(model ?? '').trim()" :content="model" format="Markdown" />
+                        <RichContent
+                            v-if="(model ?? '').trim()"
+                            :content="model"
+                            format="Markdown"
+                            :media="media"
+                        />
                         <div v-else class="md-preview-empty">
                             {{ $t("rich_content.mode.nothing_to_preview") }}
                         </div>
