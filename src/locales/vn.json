@@ -1078,7 +1078,7 @@
         },
         "danger_zone": {
             "warning": "Xóa thư mục",
-            "warning_explain": "Khi bạn xóa thư mục, sẽ không thể khôi phục. Tất cả dữ liệu của bạn sẽ bị xóa vĩnh viễn"
+            "warning_explain": "Thư mục và mọi thư mục con của nó sẽ bị xóa và không thể khôi phục. Các bộ câu hỏi không bị xóa."
         },
         "message": {
             "question_set_added": "Đã thêm bộ câu hỏi vào thư mục"

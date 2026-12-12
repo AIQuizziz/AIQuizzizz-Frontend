@@ -7,6 +7,7 @@ import Validator from "@/services/Validator";
 import ApiReview from "@/api/ApiReview";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
+import { fetchFolderReviewCounts } from "@/services/ReviewCountService";
 
 import type {
     Folder,
@@ -54,16 +55,13 @@ let reviewCountsRequest = 0; // chỉ nhận phản hồi của lần gọi mớ
 const loadReviewCounts = async () => {
     const request = ++reviewCountsRequest;
     const ids = [folderId.value, ...subFolders.value.map((x) => x.folderTestId)];
-    try {
-        const result = await ApiReview.getCounts([], ids);
-        if (request !== reviewCountsRequest) return;
-        if (result.data.success) {
-            const items: ReviewCountItem[] = result.data.data.folders;
-            review_counts.value = Object.fromEntries(items.map((x) => [x.id, x]));
-        }
-    } catch {
-        if (request === reviewCountsRequest) review_counts.value = {};
-    }
+    // backend nhận tối đa 100 id mỗi lần: chia nhóm, thư mục hiện tại nằm ở nhóm đầu
+    const counts = await fetchFolderReviewCounts(ids, async (chunk) => {
+        const result = await ApiReview.getCounts([], chunk);
+        if (!result.data.success) return [];
+        return result.data.data.folders as ReviewCountItem[];
+    });
+    if (request === reviewCountsRequest) review_counts.value = counts;
 };
 
 const onRedirectToReview = (id: string = folderId.value) => {

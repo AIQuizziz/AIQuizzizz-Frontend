@@ -1078,7 +1078,7 @@
         },
         "danger_zone": {
             "warning": "Delete folder",
-            "warning_explain": "Once you delete your folder, there is no going back. All your data will be permanently removed"
+            "warning_explain": "The folder and all its subfolders will be deleted and cannot be restored. Question sets are not deleted."
         },
         "message": {
             "question_set_added": "Question set added to the folder"

@@ -13,6 +13,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - **Hộp chọn thư mục** (`ChooseFolderModal`, `ShareToFolder`): nút mở để đi vào thư mục con, đường dẫn quay lên, đường dẫn thư mục cha khi tìm theo tên; `ShareToFolder` chỉ cho chọn thư mục có quyền sửa; `ChooseFolderQuestionSetModal` lấy đường dẫn đầy đủ làm tiêu đề.
 - Mã lỗi `FOLDER_MOVE_INTO_ITSELF`, `FOLDER_TOO_DEEP`; `ApiFolder.Move`, tham số `parentId`; `FolderTreeService` (có test) và composable `useFolderStack`.
 
+### Fixed — Thư mục lồng nhau
+- Trang chi tiết thư mục chia số đếm ôn tập thành nhóm 100 id mỗi lần gọi (`ReviewCountService`), nên thư mục có từ 100 thư mục con trở lên vẫn giữ huy hiệu và nút Ôn của chính nó. Lời cảnh báo xoá thư mục nói rõ xoá cả thư mục con và không xoá bộ câu hỏi.
+
 ### Added — Ôn tập kiểu Anki (lặp lại ngắt quãng)
 - **Trang ôn tập** (`/user/review?scope=Set|Folder|Due&id=`): thẻ từ vựng lật mặt rồi tự chấm 4 mức (Lại / Khó / Được / Dễ); các loại khác (trắc nghiệm, ghép đôi, sắp xếp, điền ngắn) trả lời rồi chấm tự động: sai thì "Tiếp" (= Lại), đúng thì chọn Khó / Được / Dễ; "Không biết" hiện đáp án. Mỗi nút ghi khoảng tới lần ôn sau ("10 phút", "4 ngày", "1,5 tháng"). Thẻ đang học quay lại trong phiên sau ít nhất 3 thẻ khác. Phím tắt Space / Enter và 1–4. Hết thẻ: màn "Xong phần hôm nay" (số thẻ đã ôn, số lần "Lại").
 - **Lối vào**: Thư viện có số "Mới N · Đến hạn M" và nút Ôn tập trên mỗi bộ, thêm bộ lọc "Đang ôn"; chi tiết bộ có ô Ôn tập cạnh Learn / Luyện thi; danh sách và chi tiết thư mục có số đếm và nút Ôn tập cả thư mục; trang chủ có ô "Ôn tập hôm nay" (tổng câu đến hạn, nút "Ôn tất cả"). Số đếm lấy một lần cho cả trang.
