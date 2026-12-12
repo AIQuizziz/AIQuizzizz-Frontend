@@ -764,7 +764,11 @@
         "other": {
             "search_email_placeholder": "Thêm người, thành viên nhóm, hoặc giữ cho riêng bạn",
             "delete_warning": "Bạn có chắc chắn muốn xóa người dùng này không?",
-            "search_ins": "Nhập đầy đủ email để tìm kiếm người dùng"
+            "search_ins": "Nhập đầy đủ email để tìm kiếm người dùng",
+            "inherited_from": "từ {name}",
+            "inherited_from_parent": "kế thừa từ thư mục cha",
+            "inherited_hint": "Quyền kế thừa, đổi ở thư mục cha",
+            "inherited_min": "Người này đã có quyền {mode} từ thư mục cha, không thể chọn mức thấp hơn"
         }
     },
     "detail_QS": {
@@ -1903,5 +1907,9 @@
         "message": {
             "moved": "Đã chuyển thư mục"
         }
+    },
+    "folder_picker": {
+        "open_children": "Mở thư mục con",
+        "view_only": "Bạn chỉ có quyền xem thư mục này"
     }
 }

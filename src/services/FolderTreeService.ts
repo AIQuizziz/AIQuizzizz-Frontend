@@ -27,3 +27,48 @@ export function isFolderOwner(shareMode: string): boolean {
 export function isMoveTargetDisabled(targetId: string, movingId: string): boolean {
     return targetId === movingId;
 }
+
+//#region dòng chia sẻ kế thừa (hộp Chia sẻ của thư mục)
+
+/** Dòng chia sẻ của thư mục: dòng kế thừa có inheritedFromFolderId, dòng trực tiếp thì null */
+export interface FolderShareRow {
+    userId: string;
+    shareMode: string;
+    inheritedFromFolderId?: string | null;
+    inheritedFromFolderName?: string | null;
+}
+
+const SHARE_MODE_RANK: Record<string, number> = { ViewOnly: 1, Editable: 2, Owner: 3 };
+
+/** Owner > Editable > ViewOnly; chuỗi lạ xếp thấp nhất */
+export function shareModeRank(shareMode: string): number {
+    return SHARE_MODE_RANK[shareMode] ?? 0;
+}
+
+export function isInheritedShareRow(row: FolderShareRow): boolean {
+    return !!row.inheritedFromFolderId;
+}
+
+/**
+ * Tên thư mục cha cho chữ "từ {tên}". Trả null khi không có tên để hiện:
+ * nguồn trùng chính thư mục này nghĩa là người gọi không thấy nguồn thật.
+ */
+export function inheritedSourceName(row: FolderShareRow, currentFolderId: string): string | null {
+    if (!isInheritedShareRow(row)) return null;
+    if (row.inheritedFromFolderId === currentFolderId) return null;
+    return row.inheritedFromFolderName || null;
+}
+
+/** Mức cao nhất mà một người đang kế thừa từ thư mục cha (null nếu không kế thừa gì) */
+export function highestInheritedMode(rows: FolderShareRow[], userId: string): string | null {
+    let best: string | null = null;
+    for (const row of rows) {
+        if (row.userId !== userId || !isInheritedShareRow(row)) continue;
+        if (best === null || shareModeRank(row.shareMode) > shareModeRank(best)) {
+            best = row.shareMode;
+        }
+    }
+    return best;
+}
+
+//#endregion

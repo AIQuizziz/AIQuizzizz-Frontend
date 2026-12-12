@@ -3,6 +3,8 @@ import ApiFolder from "@/api/ApiFolder";
 import FOLDER_SHARE_MODE from "@/constants/folderShareMode";
 import type FolderPageParams from "@/models/request/folder/folderPageParams";
 import type { Folder } from "@/models/response/folder/folder";
+import { formatFolderPath } from "@/services/FolderTreeService";
+import { useFolderStack } from "@/shared/composables/useFolderStack";
 
 import { ref, reactive, computed, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -34,10 +36,21 @@ const pageParams = reactive({
     statusFilter: false, //serve as a flag to check if pageParams is in url
 });
 const loading = ref(false);
+
+// đi vào thư mục con: khi đang tìm theo tên thì tìm ở mọi cấp, bỏ qua vị trí đang đứng
+const { stack, currentParentId, enter, goTo, reset } = useFolderStack();
+const searching = computed(() => pageParams.folderName.trim() !== "");
+const inFolder = computed(() => !searching.value && stack.value.length > 0);
+
 const getData = async () => {
     try {
         loading.value = true;
-        let result = await ApiFolder.GetAllByLimit(pageParams as FolderPageParams);
+        let result = await ApiFolder.GetAllByLimit({
+            ...(pageParams as FolderPageParams),
+            parentId: searching.value ? undefined : currentParentId.value,
+            // lọc quyền chỉ áp cho danh sách gốc và kết quả tìm; trong một thư mục thì hiện hết
+            shareMode: inFolder.value ? "" : (pageParams.shareMode as string),
+        });
         if (result.data.success) {
             let resultData = result.data.data;
             folder_data.value = resultData.items;
@@ -83,6 +96,22 @@ const onPaginationChange = (page: number, pageSize: number) => {
     getData();
 };
 
+const onEnterFolder = async (folder: Folder) => {
+    enter(folder);
+    pageParams.pageNumber = 1;
+    await getData();
+};
+
+const onGoToLevel = async (index: number) => {
+    goTo(index);
+    pageParams.pageNumber = 1;
+    await getData();
+};
+
+// khi tìm theo tên, hiện thư mục cha để phân biệt các thư mục trùng tên
+const parentPathOf = (folder: Folder): string =>
+    searching.value ? formatFolderPath(folder.path.slice(0, -1)) : "";
+
 //#endregion
 
 //#region modal
@@ -90,6 +119,7 @@ const modal_open = ref(false);
 
 const openModal = async () => {
     modal_open.value = true;
+    reset();
     await getData();
 };
 
@@ -171,6 +201,7 @@ const handleOpenFolder = (folder: Folder) => {
                                 class="me-3"
                                 v-model:value="pageParams.shareMode"
                                 style="width: 200px"
+                                :disabled="inFolder"
                                 @change="getData"
                             >
                                 <a-select-option
@@ -193,6 +224,25 @@ const handleOpenFolder = (folder: Folder) => {
                             </div>
                         </div>
                     </div>
+                    <nav v-if="inFolder" class="folder-crumbs" :aria-label="$t('folder_index.title')">
+                        <button type="button" class="folder-crumb" @click="onGoToLevel(-1)">
+                            {{ $t("folder_index.title") }}
+                        </button>
+                        <template v-for="(item, index) in stack" :key="item.id">
+                            <span class="folder-crumb-sep" aria-hidden="true">›</span>
+                            <span v-if="index === stack.length - 1" class="folder-crumb-current">
+                                {{ item.name }}
+                            </span>
+                            <button
+                                v-else
+                                type="button"
+                                class="folder-crumb"
+                                @click="onGoToLevel(index)"
+                            >
+                                {{ item.name }}
+                            </button>
+                        </template>
+                    </nav>
                     <div v-if="loading" class="folder-container">
                         <a-skeleton :loading="loading"></a-skeleton>
                         <a-skeleton :loading="loading"></a-skeleton>
@@ -208,7 +258,22 @@ const handleOpenFolder = (folder: Folder) => {
                                     <div class="folder-top"></div>
                                     <div class="folder-body"></div>
                                 </div>
-                                <div class="folder-name">{{ folder.name }}</div>
+                                <div class="folder-name">
+                                    {{ folder.name }}
+                                    <div v-if="parentPathOf(folder)" class="folder-path">
+                                        {{ parentPathOf(folder) }}
+                                    </div>
+                                </div>
+                                <button
+                                    v-if="folder.hasChildren"
+                                    type="button"
+                                    class="folder-open-btn"
+                                    :title="$t('folder_picker.open_children')"
+                                    :aria-label="$t('folder_picker.open_children')"
+                                    @click.stop="onEnterFolder(folder)"
+                                >
+                                    <i class="bx bx-chevron-right"></i>
+                                </button>
                             </div>
                         </template>
                         <template v-else>
@@ -281,6 +346,60 @@ const handleOpenFolder = (folder: Folder) => {
 .folder:hover {
     background-color: var(--c-surface);
     border-color: var(--main-color);
+}
+
+.folder-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.folder-crumb {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--c-primary-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+.folder-crumb:hover {
+    text-decoration: underline;
+}
+.folder-crumb-current {
+    font-weight: 600;
+    color: var(--c-text);
+}
+.folder-crumb-sep {
+    color: var(--c-text-muted);
+}
+.folder-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--c-text-muted);
+}
+.folder-open-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: 4px;
+    padding: 0;
+    border: 1px solid var(--content-item-border-color);
+    border-radius: var(--ui-r-sm);
+    background: var(--c-surface);
+    color: var(--c-text-muted);
+    cursor: pointer;
+}
+.folder-open-btn:hover {
+    border-color: var(--main-color);
+    color: var(--c-primary-text);
 }
 
 .title-container {

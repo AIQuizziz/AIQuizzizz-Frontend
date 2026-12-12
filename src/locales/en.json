@@ -764,7 +764,11 @@
         "other": {
             "search_email_placeholder": "Add people, group members, or keep it yourself",
             "delete_warning": "Are your sure to remove this user?",
-            "search_ins": "Enter full email to search user"
+            "search_ins": "Enter full email to search user",
+            "inherited_from": "from {name}",
+            "inherited_from_parent": "inherited from a parent folder",
+            "inherited_hint": "Inherited access, change it on the parent folder",
+            "inherited_min": "This person already has {mode} access from a parent folder, you cannot pick a lower level"
         }
     },
     "detail_QS": {
@@ -1903,5 +1907,9 @@
         "message": {
             "moved": "Folder moved"
         }
+    },
+    "folder_picker": {
+        "open_children": "Open subfolders",
+        "view_only": "You can only view this folder"
     }
 }
