@@ -1544,6 +1544,8 @@
         "PLAN_NOT_FOUND": "Không tìm thấy gói",
         "FOLDER_NOT_FOUND": "Không tìm thấy thư mục",
         "FOLDER_ALREADY_EXISTS": "Thư mục đã tồn tại",
+        "FOLDER_MOVE_INTO_ITSELF": "Không thể chuyển thư mục vào chính nó hoặc thư mục con của nó",
+        "FOLDER_TOO_DEEP": "Thư mục lồng quá 100 cấp",
         "USER_NOT_HAVE_PERMISSION_IN_FOLDER": "Người dùng không có quyền trong thư mục này",
         "TEST_IS_OVERDUE": "Bài kiểm tra đã quá hạn!",
         "MAX_ATTEMPT_IN_THIS_TEST": "Đã đạt số lần làm bài tối đa cho bài kiểm tra này.",

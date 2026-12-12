@@ -34,6 +34,9 @@ interface UserPermission {
     email: string;
     fullName: string;
     shareMode: string;
+    /** Chỉ có ở thư mục: dòng quyền kế thừa từ thư mục cha (null/undefined = dòng trực tiếp) */
+    inheritedFromFolderId?: string | null;
+    inheritedFromFolderName?: string | null;
 }
 interface SearchUserWithEmail {
     id: string;

@@ -27,6 +27,10 @@ const folderData = ref<Folder>({
     folderTestId: "",
     name: "",
     createBy: "",
+    parentId: null,
+    hasChildren: false,
+    shareMode: "ViewOnly",
+    path: [],
 });
 
 const pageParams = reactive({

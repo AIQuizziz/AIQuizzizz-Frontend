@@ -7,6 +7,7 @@ const END_POINTS = {
     GET_ALL_BY_LIMIT: "Folder",
     CREATE: "Folder",
     UPDATE: "Folder/{FolderId}",
+    MOVE: "Folder/{FolderId}/Parent",
     GET_ALL_QUESTION_SET_BY_LIMIT: "Folder/{FolderId}/QuestionSets",
     QUESTION_SET_IN_FOLDER: "Folder/{FolderId}/QuestionSet/{QuestionSetId}",
     DELETE_FOLDER: "Folder/{FolderId}",
@@ -22,17 +23,24 @@ class ApiFolder {
                 pageSize: Math.max(10, Math.min(pageParams.pageSize || 10, 100)),
                 folderName: pageParams.folderName || "",
                 shareMode: pageParams.shareMode || "",
+                ...(pageParams.parentId ? { parentId: pageParams.parentId } : {}),
             },
         });
     };
 
-    Create = async (formState: object) => {
+    Create = async (formState: { folderName: string; parentId?: string }) => {
         return await Api.post(`${END_POINTS.CREATE}`, formState);
     };
 
     Update = async (folderId: string, formState: any) => {
         const url = END_POINTS.UPDATE.replace("{FolderId}", folderId);
         return await Api.patch(url, formState);
+    };
+
+    /** Chuyển thư mục sang cha mới; parentId = null là đưa ra gốc */
+    Move = async (folderId: string, parentId: string | null) => {
+        const url = END_POINTS.MOVE.replace("{FolderId}", folderId);
+        return await Api.patch(url, { parentId });
     };
 
     GetAllQuestionSetByLimit = async (folderId: string, pageParams: FolderQuestionSetPageParams) => {

@@ -1544,6 +1544,8 @@
         "PLAN_NOT_FOUND": "Plan not found",
         "FOLDER_NOT_FOUND": "Folder not found",
         "FOLDER_ALREADY_EXISTS": "Folder already exists",
+        "FOLDER_MOVE_INTO_ITSELF": "Cannot move a folder into itself or one of its subfolders",
+        "FOLDER_TOO_DEEP": "Folders cannot be nested more than 100 levels deep",
         "USER_NOT_HAVE_PERMISSION_IN_FOLDER": "User does not have permission in this folder",
         "TEST_IS_OVERDUE": "Test overdue!",
         "MAX_ATTEMPT_IN_THIS_TEST": "Maximum attempt reached in this test.",
