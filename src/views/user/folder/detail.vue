@@ -158,7 +158,7 @@ const getData = async () => {
 
 // đổi query (lọc, lật trang) hoặc đổi thư mục (bấm vào thư mục con / đường dẫn) thì nạp lại
 watch(
-    () => [route.params.id, Object.keys(route.query).length] as const,
+    [() => route.params.id, () => Object.keys(route.query).length],
     ([newId], [oldId]) => {
         if (route.name !== "User_Folder_Detail") return; // đang rời trang
         const folderChanged = newId !== oldId;

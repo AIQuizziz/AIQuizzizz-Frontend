@@ -1077,8 +1077,6 @@
             "more": "More options"
         },
         "danger_zone": {
-            "title": "Danger Zone",
-            "sub_title": "Irreversible actions for your folder",
             "warning": "Delete folder",
             "warning_explain": "Once you delete your folder, there is no going back. All your data will be permanently removed"
         },

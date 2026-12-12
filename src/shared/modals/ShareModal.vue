@@ -280,9 +280,10 @@ const onShareWithResultUser = async (user: SearchUserWithEmail) => {
 //change people permission
 const onChangePeoplePermission = async (userId: string, permission: string) => {
     if (isOptionBelowInherited(userId, permission)) {
+        const inheritedMode = highestInheritedMode(sharedUser.value, userId);
         message.warning(
             t("share_modal.other.inherited_min", {
-                mode: t(`share_modal.permission.${highestInheritedMode(sharedUser.value, userId)}.mode`),
+                mode: t(`share_modal.permission.${inheritedMode}.mode`),
             }),
         );
         await getSharedUser(); // đưa ô chọn về giá trị cũ

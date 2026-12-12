@@ -1077,8 +1077,6 @@
             "more": "Thêm tùy chọn"
         },
         "danger_zone": {
-            "title": "Khu vực nguy hiểm",
-            "sub_title": "Các hành động không thể hoàn tác cho thư mục của bạn",
             "warning": "Xóa thư mục",
             "warning_explain": "Khi bạn xóa thư mục, sẽ không thể khôi phục. Tất cả dữ liệu của bạn sẽ bị xóa vĩnh viễn"
         },
