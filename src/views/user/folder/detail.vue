@@ -8,8 +8,13 @@ import ApiReview from "@/api/ApiReview";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 
-import type { Folder } from "@/models/response/folder/folder";
-import type { FolderQuestionSet } from "@/models/response/folder/folder";
+import type {
+    Folder,
+    FolderDetail,
+    FolderPathItem,
+    FolderQuestionSet,
+} from "@/models/response/folder/folder";
+import { canEditFolder, isFolderOwner } from "@/services/FolderTreeService";
 import type FolderQuestionSetPageParams from "@/models/request/folder/folderQuestionSetPageParams";
 
 import { useRoute, useRouter } from "vue-router";
@@ -22,16 +27,15 @@ const router = useRouter();
 const { t } = useI18n();
 const emit = defineEmits(["updateSidebar"]);
 
-const folderId = ref(route.params.id.toString() || "");
-const folderData = ref<Folder>({
-    folderTestId: "",
+const folderId = computed(() => route.params.id?.toString() || "");
+const folderData = ref({
     name: "",
-    createBy: "",
-    parentId: null,
-    hasChildren: false,
     shareMode: "ViewOnly",
-    path: [],
+    path: [] as FolderPathItem[],
 });
+const subFolders = ref<Folder[]>([]);
+const canEdit = computed(() => canEditFolder(folderData.value.shareMode));
+const isOwner = computed(() => isFolderOwner(folderData.value.shareMode));
 
 const pageParams = reactive({
     pageNumber: route.query.pageNumber || 1,
@@ -43,38 +47,57 @@ const pageParams = reactive({
 
 const question_set_data = ref<FolderQuestionSet[]>([]);
 const loading = ref(false);
-// số câu mới / đến hạn của cả thư mục (ôn tập ngắt quãng)
-const review_counts = ref<ReviewCountItem | null>(null);
+// số câu mới / đến hạn (đã gồm cả cây con) của thư mục này và từng thư mục con: một lần gọi
+const review_counts = ref<Record<string, ReviewCountItem>>({});
+const currentReviewCounts = computed(() => review_counts.value[folderId.value] ?? null);
+let reviewCountsRequest = 0; // chỉ nhận phản hồi của lần gọi mới nhất
 const loadReviewCounts = async () => {
+    const request = ++reviewCountsRequest;
+    const ids = [folderId.value, ...subFolders.value.map((x) => x.folderTestId)];
     try {
-        const result = await ApiReview.getCounts([], [folderId.value.toString()]);
-        if (result.data.success) review_counts.value = result.data.data.folders[0] ?? null;
+        const result = await ApiReview.getCounts([], ids);
+        if (request !== reviewCountsRequest) return;
+        if (result.data.success) {
+            const items: ReviewCountItem[] = result.data.data.folders;
+            review_counts.value = Object.fromEntries(items.map((x) => [x.id, x]));
+        }
     } catch {
-        review_counts.value = null;
+        if (request === reviewCountsRequest) review_counts.value = {};
     }
 };
 
-const onRedirectToReview = () => {
-    router.push({ name: "User_Review", query: { scope: "Folder", id: folderId.value.toString() } });
+const onRedirectToReview = (id: string = folderId.value) => {
+    router.push({ name: "User_Review", query: { scope: "Folder", id } });
 };
 
+const onRedirectToSubFolder = (id: string) => {
+    router.push({ name: "User_Folder_Detail", params: { id } });
+};
+
+let getDataRequest = 0; // đổi thư mục giữa chừng: bỏ phản hồi của lần gọi cũ
 const getData = async () => {
+    const request = ++getDataRequest;
     try {
         loading.value = true;
-        if (!Validator.isValidGuid(folderId.value.toString())) {
+        if (!folderId.value || !Validator.isValidGuid(folderId.value)) {
             router.push({ name: "404" });
             return;
         }
-        if (!folderId.value) router.push({ name: "404" });
 
         let result = await ApiFolder.GetAllQuestionSetByLimit(
-            folderId.value.toString(),
+            folderId.value,
             pageParams as FolderQuestionSetPageParams,
         );
+        if (request !== getDataRequest) return;
         if (result.data.success) {
-            let resultData = result.data.data;
+            let resultData: FolderDetail = result.data.data;
             question_set_data.value = resultData.questionSets.items;
-            folderData.value.name = resultData.folderName;
+            folderData.value = {
+                name: resultData.folderName,
+                shareMode: resultData.shareMode,
+                path: resultData.path ?? [],
+            };
+            subFolders.value = resultData.subFolders ?? [];
             loadReviewCounts();
 
             pageParams.pageNumber = resultData.questionSets.pageNumber;
@@ -82,7 +105,10 @@ const getData = async () => {
             pageParams.totalCount = resultData.questionSets.totalCount;
             if (pageParams.statusFilter) {
                 //check if filter is active
-                if (pageParams.pageNumber > resultData.totalPages && pageParams.totalCount > 0) {
+                if (
+                    pageParams.pageNumber > (resultData.questionSets.totalPages ?? 1) &&
+                    pageParams.totalCount > 0
+                ) {
                     pageParams.pageNumber = 1;
                     router.push({
                         name: "User_Folder_Detail",
@@ -114,7 +140,7 @@ const getData = async () => {
     } catch (error) {
         console.log("ERROR: GETALLBYLIMIT folder question set: " + error);
     } finally {
-        loading.value = false;
+        if (request === getDataRequest) loading.value = false;
     }
 };
 
@@ -130,13 +156,21 @@ const getData = async () => {
 //     }
 // });
 
+// đổi query (lọc, lật trang) hoặc đổi thư mục (bấm vào thư mục con / đường dẫn) thì nạp lại
 watch(
-    () => Object.keys(route.query).length,
-    () => {
+    () => [route.params.id, Object.keys(route.query).length] as const,
+    ([newId], [oldId]) => {
+        if (route.name !== "User_Folder_Detail") return; // đang rời trang
+        const folderChanged = newId !== oldId;
+        if (folderChanged) {
+            folderData.value = { name: "", shareMode: "ViewOnly", path: [] };
+            subFolders.value = [];
+            review_counts.value = {};
+        }
         pageParams.pageNumber = route.query.pageNumber || 1;
         pageParams.pageSize = route.query.pageSize || 10;
         pageParams.questionSetName = route.query.questionSetName?.toString() || "";
-        pageParams.statusFilter = true;
+        pageParams.statusFilter = !folderChanged;
 
         getData();
     },
@@ -175,18 +209,24 @@ const onRemoveQuestionSet = (questionSetId: string) => {
 const onOpenConfirmDelete = () => {
     Modal.confirm({
         title: t("folder_detail.modal.delete_folder_warning"),
-        content: h("div", { style: "color: red" }, t("folder_detail.danger_zone.warning_explain")),
+        content: h("div", { style: "color: var(--c-danger-text)" }, [
+            t("folder_detail.danger_zone.warning_explain"),
+            h("div", { class: "mt-2" }, t("folder_detail.modal.delete_subtree")),
+        ]),
         centered: true,
         okText: t("sidebar.buttons.ok"),
         cancelText: t("sidebar.buttons.cancel"),
         onOk: async () => {
-            let result = await ApiFolder.DeleteFolder(folderId.value.toString());
+            // thư mục cha là cấp áp chót của đường dẫn (nếu người gọi xem được)
+            const parent = folderData.value.path[folderData.value.path.length - 2];
+            let result = await ApiFolder.DeleteFolder(folderId.value);
             if (!result.data.success) {
                 message.error(t("message.deleted_failed"));
                 return;
             }
             message.success(t("message.deleted_successfully"));
-            router.push({ name: "User_Folder" });
+            if (parent) router.push({ name: "User_Folder_Detail", params: { id: parent.id } });
+            else router.push({ name: "User_Folder" });
         },
     });
 };
@@ -247,6 +287,59 @@ const onUpdateFolder = async () => {
     }
 };
 //#endregion
+
+//#region tạo thư mục con
+const createRules = {
+    folderName: rules.name,
+};
+const modal_create_open = ref(false);
+const createFolderFormRef = ref();
+const createFolderFormState = reactive({ folderName: "" });
+const isCreateLoading = ref(false);
+
+const openCreateSubFolderModal = () => {
+    createFolderFormState.folderName = "";
+    modal_create_open.value = true;
+};
+
+const onCreateSubFolder = async () => {
+    isCreateLoading.value = true;
+    try {
+        await createFolderFormRef.value.validate(); //this will throw err to catch
+        const folderName = createFolderFormState.folderName.trim();
+        if (!folderName) return; // không gửi POST khi tên rỗng
+        createFolderFormState.folderName = folderName;
+        let result = await ApiFolder.Create({ folderName, parentId: folderId.value });
+        if (!result.data.success) {
+            message.error(t("message.created_failed"));
+            return;
+        }
+        message.success(t("message.created_successfully"));
+        modal_create_open.value = false;
+        await getData();
+    } catch (error) {
+        console.log(error);
+    } finally {
+        isCreateLoading.value = false;
+    }
+};
+//#endregion
+
+//#region chuyển thư mục
+import MoveFolderModal from "@/shared/modals/MoveFolderModal.vue";
+const moveFolderModalRef = ref<InstanceType<typeof MoveFolderModal> | null>(null);
+
+// chuyển xong: đường dẫn và quyền hiệu lực có thể đổi, nạp lại cả trang
+const onFolderMoved = async () => {
+    await getData();
+};
+//#endregion
+
+const onMenuClick = ({ key }: { key: string | number }) => {
+    if (key === "rename") openUpdateModal();
+    else if (key === "move") moveFolderModalRef.value?.openModal();
+    else if (key === "delete") onOpenConfirmDelete();
+};
 
 //#region share modal
 import ShareModal from "@/shared/modals/ShareModal.vue";
@@ -331,21 +424,43 @@ onMounted(async () => {
     <div class="page-container">
         <div class="title-container">
             <div class="main-title">
-                <span>{{ $t("folder_detail.title") }}</span> <br />
+                <nav class="folder-path" :aria-label="$t('folder_index.title')">
+                    <RouterLink class="folder-path-item" :to="{ name: 'User_Folder' }">
+                        {{ $t("folder_index.title") }}
+                    </RouterLink>
+                    <template v-for="(item, index) in folderData.path" :key="item.id">
+                        <span class="folder-path-sep" aria-hidden="true">›</span>
+                        <span
+                            v-if="index === folderData.path.length - 1"
+                            class="folder-path-item folder-path-current"
+                            aria-current="page"
+                        >
+                            {{ item.name }}
+                        </span>
+                        <RouterLink
+                            v-else
+                            class="folder-path-item"
+                            :to="{ name: 'User_Folder_Detail', params: { id: item.id } }"
+                        >
+                            {{ item.name }}
+                        </RouterLink>
+                    </template>
+                </nav>
             </div>
             <div class="title-button-container">
-                <ReviewCountBadge :counts="review_counts" />
+                <ReviewCountBadge :counts="currentReviewCounts" />
                 <a-button
-                    v-if="review_counts && review_counts.new + review_counts.due > 0"
+                    v-if="currentReviewCounts && currentReviewCounts.new + currentReviewCounts.due > 0"
                     type="primary"
                     class="ms-3 main-color-btn"
                     size="large"
-                    @click="onRedirectToReview"
+                    @click="onRedirectToReview()"
                 >
                     <i class="me-2 bx bx-revision"></i>
                     {{ $t("review.start") }}
                 </a-button>
                 <a-button
+                    v-if="canEdit"
                     type="primary"
                     class="ms-3 main-color-btn"
                     size="large"
@@ -355,6 +470,7 @@ onMounted(async () => {
                     {{ $t("folder_detail.buttons.share_folder") }}
                 </a-button>
                 <a-button
+                    v-if="canEdit"
                     type="primary"
                     class="ms-3 main-color-btn"
                     size="large"
@@ -363,15 +479,84 @@ onMounted(async () => {
                     <i class="me-2 bx bx-plus"></i>
                     {{ $t("folder_detail.buttons.add_question_set") }}
                 </a-button>
+                <a-dropdown v-if="canEdit" :trigger="['click']" placement="bottomRight">
+                    <a-button
+                        class="ms-3 folder-more-btn"
+                        size="large"
+                        :aria-label="$t('folder_detail.buttons.more')"
+                    >
+                        <i class="bx bx-dots-horizontal-rounded"></i>
+                    </a-button>
+                    <template #overlay>
+                        <a-menu @click="onMenuClick">
+                            <a-menu-item key="rename">
+                                <i class="me-2 bx bx-edit"></i>
+                                {{ $t("folder_detail.menu.rename") }}
+                            </a-menu-item>
+                            <a-menu-item v-if="isOwner" key="move">
+                                <i class="me-2 bx bx-transfer"></i>
+                                {{ $t("folder_detail.menu.move") }}
+                            </a-menu-item>
+                            <a-menu-item v-if="isOwner" key="delete" danger>
+                                <i class="me-2 bx bx-trash-alt"></i>
+                                {{ $t("folder_detail.menu.delete") }}
+                            </a-menu-item>
+                        </a-menu>
+                    </template>
+                </a-dropdown>
             </div>
         </div>
         <div class="content">
+            <div v-if="canEdit || subFolders.length > 0" class="content-item mb-4">
+                <div class="content-item-title section-header">
+                    <span>{{ $t("folder_detail.sections.subfolders") }}</span>
+                    <a-button
+                        v-if="canEdit"
+                        class="subfolder-add-btn"
+                        @click="openCreateSubFolderModal"
+                    >
+                        <i class="bx bx-plus"></i>
+                        {{ $t("folder_detail.buttons.create_subfolder") }}
+                    </a-button>
+                </div>
+                <div v-if="subFolders.length > 0" class="folder-container">
+                    <div
+                        class="folder"
+                        v-for="folder in subFolders"
+                        :key="folder.folderTestId"
+                        @click="onRedirectToSubFolder(folder.folderTestId)"
+                    >
+                        <div class="folder-icon">
+                            <div class="folder-top"></div>
+                            <div class="folder-body"></div>
+                        </div>
+                        <div class="folder-name">
+                            {{ folder.name }}
+                            <div v-if="review_counts[folder.folderTestId]" class="folder-review">
+                                <ReviewCountBadge :counts="review_counts[folder.folderTestId]" />
+                                <a-button
+                                    v-if="
+                                        review_counts[folder.folderTestId].new +
+                                            review_counts[folder.folderTestId].due >
+                                        0
+                                    "
+                                    size="small"
+                                    class="folder-review-btn"
+                                    @click.stop="onRedirectToReview(folder.folderTestId)"
+                                >
+                                    {{ $t("review.start") }}
+                                </a-button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div v-else-if="!loading" class="subfolder-empty">
+                    {{ $t("folder_detail.empty.no_subfolders") }}
+                </div>
+            </div>
             <div class="content-item">
                 <div class="content-item-title">
-                    <span>
-                        {{ folderData.name }}
-                        <i class="bx bx-edit" @click="openUpdateModal"></i>
-                    </span>
+                    <span>{{ $t("folder_detail.sections.question_sets") }}</span>
                 </div>
                 <div class="content-item-functions">
                     <div class="filter-container">
@@ -421,6 +606,7 @@ onMounted(async () => {
                                     {{ $t("class_question_set.buttons.view") }}
                                 </a-button>
                                 <i
+                                    v-if="canEdit"
                                     class="text-danger bx bx-trash-alt"
                                     @click="onRemoveQuestionSet(set.questionSetId)"
                                 ></i>
@@ -453,31 +639,6 @@ onMounted(async () => {
                             items_per_page: t('folder_index.other.pages'),
                         }"
                     ></a-pagination>
-                </div>
-            </div>
-            <div class="mt-4 content-item">
-                <div class="content-item-title">
-                    <div>
-                        <span class="text-danger">{{ $t("folder_detail.danger_zone.title") }}</span>
-                        <span>{{ $t("folder_detail.danger_zone.sub_title") }}</span>
-                    </div>
-                </div>
-                <div class="danger-zone mt-3 p-4">
-                    <div class="text-danger fs-6 fw-bold">
-                        {{ $t("folder_detail.danger_zone.warning") }}
-                    </div>
-                    <div class="text-secondary">
-                        {{ $t("folder_detail.danger_zone.warning_explain") }}
-                    </div>
-                    <a-button
-                        class="mt-3"
-                        type="primary"
-                        danger
-                        size="large"
-                        @click="onOpenConfirmDelete"
-                    >
-                        {{ $t("folder_detail.danger_zone.warning") }}
-                    </a-button>
                 </div>
             </div>
         </div>
@@ -531,6 +692,56 @@ onMounted(async () => {
         </template>
     </a-modal>
 
+    <a-modal
+        centered
+        wrap-class-name="medium-modal"
+        :open="modal_create_open"
+        @cancel="modal_create_open = false"
+    >
+        <div class="modal-container">
+            <div class="modal-title-container">
+                <a-row class="w-100 d-flex align-items-center">
+                    <a-col :span="4">
+                        <RouterLink @click="modal_create_open = false" :to="{ name: '' }">
+                            <i class="bx bx-chevron-left navigator-back-button"></i>
+                        </RouterLink>
+                    </a-col>
+                    <a-col class="main-title" :span="20">
+                        <span>{{ t("folder_detail.modal.create_subfolder_title") }}</span>
+                    </a-col>
+                </a-row>
+            </div>
+            <a-form
+                ref="createFolderFormRef"
+                layout="vertical"
+                :rules="createRules"
+                :model="createFolderFormState"
+            >
+                <Input
+                    :label="t('folder_index.modal.create_folder_name_label')"
+                    :name="'folderName'"
+                    v-model:value="createFolderFormState.folderName"
+                    :placeholder="t('folder_index.modal.create_folder_name_placeholder')"
+                    :is-required="true"
+                    :max-length="100"
+                ></Input>
+            </a-form>
+        </div>
+        <template #footer>
+            <a-button
+                :loading="isCreateLoading"
+                class="main-color-btn"
+                key="submit"
+                type="primary"
+                @click="onCreateSubFolder"
+            >
+                {{ t("folder_index.buttons.create") }}
+            </a-button>
+        </template>
+    </a-modal>
+
+    <MoveFolderModal ref="moveFolderModalRef" :folder-id="folderId" @moved="onFolderMoved" />
+
     <ChooseQuestionSetModal
         ref="questionSetModalRef"
         hide-folder-tab
@@ -552,6 +763,125 @@ onMounted(async () => {
 <style scoped>
 .content-item {
     padding: 20px;
+}
+
+/* đường dẫn: mỗi cấp bấm được */
+.folder-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 22px;
+    font-weight: 700;
+}
+.folder-path-item {
+    min-width: 0;
+    color: var(--c-text-muted);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+a.folder-path-item:hover {
+    color: var(--c-primary-text);
+    text-decoration: underline;
+}
+.folder-path-current {
+    color: var(--c-text);
+}
+.folder-path-sep {
+    color: var(--c-text-muted);
+}
+
+.folder-more-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.folder-more-btn i {
+    font-size: 20px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.subfolder-add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--c-primary-text);
+    border: none;
+    box-shadow: none;
+}
+.subfolder-empty {
+    font-size: 14px;
+    color: var(--c-text-muted);
+}
+
+/* ô thư mục con: cùng kiểu với trang danh sách thư mục */
+.folder-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-auto-rows: min-content;
+    gap: 12px;
+    align-content: start;
+    height: auto;
+}
+.folder {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 12px 14px;
+    background-color: var(--content-item-background-color);
+    border: 1px solid var(--content-item-border-color);
+    border-radius: var(--ui-r-md);
+    transition: border-color 0.15s ease-in-out;
+}
+.folder:hover {
+    background-color: var(--content-item-background-color);
+    border-color: var(--main-color);
+}
+.folder-icon {
+    flex: none;
+    width: 44px;
+    height: 32px;
+    border-radius: var(--ui-r-xs);
+}
+.folder-top {
+    height: 25%;
+    border-radius: var(--ui-r-xs);
+    background-color: color-mix(in srgb, var(--main-color) 70%, var(--c-surface));
+}
+.folder-body {
+    height: 88%;
+    border-radius: var(--ui-r-xs);
+    background: var(--main-color);
+}
+.folder-review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-weight: 400;
+}
+.folder-review-btn {
+    color: var(--main-color);
+    border-color: var(--main-color);
+}
+.folder-name {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    margin-top: 0;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
 }
 
 .quiz-item {
@@ -623,19 +953,16 @@ onMounted(async () => {
 .text-danger {
     color: var(--c-danger-text) !important;
 }
-.text-secondary {
-    color: var(--c-text-muted) !important;
-}
-.danger-zone {
-    background-color: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
-    border: 1px solid color-mix(in srgb, var(--c-danger) 30%, var(--c-surface));
-    border-radius: var(--ui-r-md);
-}
 .title-container {
     width: auto;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 .title-button-container {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 0;
     margin-right: 36px;
 }
 
@@ -643,17 +970,5 @@ onMounted(async () => {
     align-items: center;
     margin-bottom: 16px;
     font-size: 20px;
-}
-.content-item-title span:nth-child(2) {
-    font-size: 14px;
-}
-.content-item-title i {
-    cursor: pointer;
-    color: var(--c-text-muted);
-    font-size: 20px;
-    transition: all 0.2s ease-in-out;
-}
-.content-item-title i:hover {
-    color: var(--c-primary-text);
 }
 </style>

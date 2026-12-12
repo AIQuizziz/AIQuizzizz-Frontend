@@ -1060,13 +1060,17 @@
             "create_title": "Update folder",
             "delete_folder_warning": "Are you sure to delete this folder?",
             "remove_question_set_warning": "Remove this question set from the folder?",
-            "remove_question_set_ins": "The question set stays in the library; it is only removed from this folder."
+            "remove_question_set_ins": "The question set stays in the library; it is only removed from this folder.",
+            "create_subfolder_title": "Create subfolder",
+            "delete_subtree": "Its subfolders are deleted too and cannot be restored. Question sets stay in your library."
         },
         "buttons": {
             "share_folder": "Share folder",
             "add_question_set": "Add question set",
             "add": "Add to folder",
-            "added": "In this folder"
+            "added": "In this folder",
+            "create_subfolder": "Subfolder",
+            "more": "More options"
         },
         "danger_zone": {
             "title": "Danger Zone",
@@ -1079,6 +1083,18 @@
         },
         "other": {
             "items": "question sets"
+        },
+        "sections": {
+            "subfolders": "Subfolders",
+            "question_sets": "Question sets"
+        },
+        "empty": {
+            "no_subfolders": "No subfolders yet."
+        },
+        "menu": {
+            "rename": "Rename",
+            "move": "Move folder",
+            "delete": "Delete folder"
         }
     },
     "question_sets_search": {
@@ -1873,6 +1889,19 @@
             "time_zone_hint": "A new review day starts at 4 a.m. in this time zone.",
             "save": "Save",
             "saved": "Review settings saved"
+        }
+    },
+    "folder_move": {
+        "title": "Move folder",
+        "move_to_root": "Move to top level",
+        "buttons": {
+            "move": "Move"
+        },
+        "empty": "You have no folders to move into.",
+        "expand": "Expand folder",
+        "collapse": "Collapse folder",
+        "message": {
+            "moved": "Folder moved"
         }
     }
 }
