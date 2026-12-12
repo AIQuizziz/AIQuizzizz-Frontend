@@ -1407,6 +1407,8 @@
         "synonyms": "Từ đồng nghĩa",
         "play_audio": "Nghe phát âm",
         "audio_error": "Không phát được âm thanh",
+        "autoplay": "Tự phát âm",
+        "autoplay_hint": "Đọc to từ khi thẻ từ vựng hiện ra",
         "remove_invalid_audio": "Xoá liên kết âm thanh không hợp lệ",
         "remove_invalid_source": "Xoá liên kết nguồn không hợp lệ",
         "source": "Nguồn",

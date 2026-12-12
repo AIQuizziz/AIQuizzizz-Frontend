@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 
@@ -17,6 +17,8 @@ import RichContent from "@/shared/components/Common/RichContent.vue";
 import QuestionMediaView from "@/shared/components/Media/QuestionMediaView.vue";
 import ReviewAnswerInput from "@/shared/components/Review/ReviewAnswerInput.vue";
 import ReviewFlipCard from "@/shared/components/Review/ReviewFlipCard.vue";
+import FlashcardAutoplayToggle from "@/shared/components/Flashcard/FlashcardAutoplayToggle.vue";
+import { useFlashcardAutoplay } from "@/shared/composables/useFlashcardAutoplay";
 import ReviewRatingBar, {
     ratingsForMode,
     type ReviewRatingMode,
@@ -74,6 +76,22 @@ const scopeLabel = computed(() => {
 
 const isFlashcard = computed(
     () => current.value?.question.originalType === QUESTION_TYPE.LANGUAGE_FLASHCARD,
+);
+
+// công tắc tự phát âm hiện từ thẻ từ vựng đầu tiên và giữ nguyên chỗ cho tới hết phiên
+const sawFlashcard = ref(false);
+watch(isFlashcard, (value) => {
+    if (value) sawFlashcard.value = true;
+});
+
+useFlashcardAutoplay(() =>
+    isFlashcard.value && current.value
+        ? {
+              key: `review-${showing.key}`,
+              front: current.value.question.questionText,
+              card: current.value.question.questionData?.flashcard,
+          }
+        : null,
 );
 
 const ratingMode = computed<ReviewRatingMode | null>(() => {
@@ -356,6 +374,7 @@ onBeforeUnmount(() => {
                 </div>
             </div>
             <div v-if="!loading && !done" class="review-remaining">
+                <FlashcardAutoplayToggle v-if="sawFlashcard" />
                 <span class="review-count review-count-new">
                     {{ $t("review.remaining.new") }} <b>{{ remaining.new }}</b>
                 </span>

@@ -21,6 +21,8 @@ import QuestionMediaView from "@/shared/components/Media/QuestionMediaView.vue";
 import RichContent from "@/shared/components/Common/RichContent.vue";
 import UserAvatar from "@/shared/components/Common/UserAvatar.vue";
 import FlashcardAnswerCard from "@/shared/components/Flashcard/FlashcardAnswerCard.vue";
+import FlashcardAutoplayToggle from "@/shared/components/Flashcard/FlashcardAutoplayToggle.vue";
+import { useFlashcardAutoplay } from "@/shared/composables/useFlashcardAutoplay";
 import dayjs from "dayjs";
 
 import { DotLottieVue } from "@lottiefiles/dotlottie-vue";
@@ -79,6 +81,7 @@ const getQuizData = async () => {
         currentSession.value = [...quiz.value.questions];
         currentQuestion.value = currentSession.value[0];
         currentSession.value.shift();
+        questionTurn.value++;
     } catch (error: any) {
         const errorKeys = Object.keys(error?.response?.data?.errors ?? {});
         if (errorKeys.includes(ERROR.PLAN_REQUIRE_PLAN)) {
@@ -125,6 +128,22 @@ const currentSession = ref<ResponseQuestion[]>([]); // for session
 const isCurrentSessionReLearn = ref(false); //to check whether current session re-learn incorrect
 
 const currentQuestion = ref<ResponseQuestion>({} as ResponseQuestion);
+// tăng mỗi lần một câu hiện ra (câu sai có thể quay lại: cùng id nhưng là lượt mới)
+const questionTurn = ref(0);
+const hasFlashcards = computed(() =>
+    (quiz.value.questions ?? []).some(
+        (q: ResponseQuestion) => q.originalType === QUESTION_TYPE.LANGUAGE_FLASHCARD,
+    ),
+);
+useFlashcardAutoplay(() =>
+    currentQuestion.value?.originalType === QUESTION_TYPE.LANGUAGE_FLASHCARD
+        ? {
+              key: `learn-${questionTurn.value}`,
+              front: currentQuestion.value.questionText,
+              card: currentQuestion.value.questionData?.flashcard,
+          }
+        : null,
+);
 
 const currentQuestionInstruction = ref("");
 const currentQuestionIsSubmitted = ref(false);
@@ -541,6 +560,7 @@ const onNextQuestion = () => {
     if (currentSession.value.length <= 0) return;
 
     currentQuestion.value = currentSession.value.shift()!;
+    questionTurn.value++;
 
     currentQuestionIsSubmitted.value = false;
     currentQuestionIsSkipped.value = false;
@@ -760,6 +780,7 @@ onMounted(async () => {
                         })
                     }}
                 </div>
+                <FlashcardAutoplayToggle v-if="hasFlashcards" />
                 <div class="progress-info-percentage">
                     <span>{{ completionPercentage }}</span>
                     %

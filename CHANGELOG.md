@@ -6,6 +6,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Tự phát âm thẻ từ vựng
+- Ở trang học và trang ôn tập, khi một thẻ từ vựng (LanguageFlashcard) hiện ra thì tự đọc mặt trước: phát file âm thanh https của thẻ nếu có, không có hoặc file lỗi thì dùng giọng đọc của trình duyệt (Web Speech) theo ngôn ngữ nguồn của thẻ (mặc định tiếng Anh). Trình duyệt chặn tự phát thì bỏ qua im lặng.
+- Công tắc "Tự phát âm" (cạnh tiến độ ở trang học, trên thanh tiêu đề trang ôn khi có thẻ từ vựng); lưu theo trình duyệt, mặc định bật.
+
 ### Added — Ôn tập kiểu Anki (lặp lại ngắt quãng)
 - **Trang ôn tập** (`/user/review?scope=Set|Folder|Due&id=`): thẻ từ vựng lật mặt rồi tự chấm 4 mức (Lại / Khó / Được / Dễ); các loại khác (trắc nghiệm, ghép đôi, sắp xếp, điền ngắn) trả lời rồi chấm tự động: sai thì "Tiếp" (= Lại), đúng thì chọn Khó / Được / Dễ; "Không biết" hiện đáp án. Mỗi nút ghi khoảng tới lần ôn sau ("10 phút", "4 ngày", "1,5 tháng"). Thẻ đang học quay lại trong phiên sau ít nhất 3 thẻ khác. Phím tắt Space / Enter và 1–4. Hết thẻ: màn "Xong phần hôm nay" (số thẻ đã ôn, số lần "Lại").
 - **Lối vào**: Thư viện có số "Mới N · Đến hạn M" và nút Ôn tập trên mỗi bộ, thêm bộ lọc "Đang ôn"; chi tiết bộ có ô Ôn tập cạnh Learn / Luyện thi; danh sách và chi tiết thư mục có số đếm và nút Ôn tập cả thư mục; trang chủ có ô "Ôn tập hôm nay" (tổng câu đến hạn, nút "Ôn tất cả"). Số đếm lấy một lần cho cả trang.
