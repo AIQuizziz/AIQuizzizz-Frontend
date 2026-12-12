@@ -1425,6 +1425,8 @@
         "synonyms": "Synonyms",
         "play_audio": "Listen",
         "audio_error": "Could not play the audio",
+        "autoplay": "Auto-pronounce",
+        "autoplay_hint": "Read the word aloud when a vocabulary card appears",
         "remove_invalid_audio": "Remove invalid audio link",
         "remove_invalid_source": "Remove invalid source link",
         "source": "Source",
