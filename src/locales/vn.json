@@ -764,7 +764,11 @@
         "other": {
             "search_email_placeholder": "Thêm người, thành viên nhóm, hoặc giữ cho riêng bạn",
             "delete_warning": "Bạn có chắc chắn muốn xóa người dùng này không?",
-            "search_ins": "Nhập đầy đủ email để tìm kiếm người dùng"
+            "search_ins": "Nhập đầy đủ email để tìm kiếm người dùng",
+            "inherited_from": "từ {name}",
+            "inherited_from_parent": "kế thừa từ thư mục cha",
+            "inherited_hint": "Quyền kế thừa, đổi ở thư mục cha",
+            "inherited_min": "Người này đã có quyền {mode} từ thư mục cha, không thể chọn mức thấp hơn"
         }
     },
     "detail_QS": {
@@ -1060,25 +1064,39 @@
             "create_title": "Cập nhật thư mục",
             "delete_folder_warning": "Bạn có chắc muốn xóa thư mục này?",
             "remove_question_set_warning": "Gỡ bộ câu hỏi này khỏi thư mục?",
-            "remove_question_set_ins": "Bộ câu hỏi vẫn còn trong thư viện, chỉ không còn nằm trong thư mục này."
+            "remove_question_set_ins": "Bộ câu hỏi vẫn còn trong thư viện, chỉ không còn nằm trong thư mục này.",
+            "create_subfolder_title": "Tạo thư mục con",
+            "delete_subtree": "Các thư mục con của nó cũng bị xóa và không thể khôi phục. Bộ câu hỏi vẫn còn trong thư viện."
         },
         "buttons": {
             "share_folder": "Chia sẻ thư mục",
             "add_question_set": "Thêm bộ câu hỏi",
             "add": "Thêm vào thư mục",
-            "added": "Đã có trong thư mục"
+            "added": "Đã có trong thư mục",
+            "create_subfolder": "Thư mục con",
+            "more": "Thêm tùy chọn"
         },
         "danger_zone": {
-            "title": "Khu vực nguy hiểm",
-            "sub_title": "Các hành động không thể hoàn tác cho thư mục của bạn",
             "warning": "Xóa thư mục",
-            "warning_explain": "Khi bạn xóa thư mục, sẽ không thể khôi phục. Tất cả dữ liệu của bạn sẽ bị xóa vĩnh viễn"
+            "warning_explain": "Thư mục và mọi thư mục con của nó sẽ bị xóa và không thể khôi phục. Các bộ câu hỏi không bị xóa."
         },
         "message": {
             "question_set_added": "Đã thêm bộ câu hỏi vào thư mục"
         },
         "other": {
             "items": "bộ câu hỏi"
+        },
+        "sections": {
+            "subfolders": "Thư mục con",
+            "question_sets": "Bộ câu hỏi"
+        },
+        "empty": {
+            "no_subfolders": "Chưa có thư mục con."
+        },
+        "menu": {
+            "rename": "Đổi tên",
+            "move": "Chuyển thư mục",
+            "delete": "Xóa thư mục"
         }
     },
     "question_sets_search": {
@@ -1544,6 +1562,8 @@
         "PLAN_NOT_FOUND": "Không tìm thấy gói",
         "FOLDER_NOT_FOUND": "Không tìm thấy thư mục",
         "FOLDER_ALREADY_EXISTS": "Thư mục đã tồn tại",
+        "FOLDER_MOVE_INTO_ITSELF": "Không thể chuyển thư mục vào chính nó hoặc thư mục con của nó",
+        "FOLDER_TOO_DEEP": "Thư mục lồng quá 100 cấp",
         "USER_NOT_HAVE_PERMISSION_IN_FOLDER": "Người dùng không có quyền trong thư mục này",
         "TEST_IS_OVERDUE": "Bài kiểm tra đã quá hạn!",
         "MAX_ATTEMPT_IN_THIS_TEST": "Đã đạt số lần làm bài tối đa cho bài kiểm tra này.",
@@ -1872,5 +1892,22 @@
             "save": "Lưu",
             "saved": "Đã lưu cài đặt ôn tập"
         }
+    },
+    "folder_move": {
+        "title": "Chuyển thư mục",
+        "move_to_root": "Đưa ra thư mục gốc",
+        "buttons": {
+            "move": "Chuyển"
+        },
+        "empty": "Bạn chưa có thư mục nào để chuyển vào.",
+        "expand": "Mở thư mục",
+        "collapse": "Thu gọn thư mục",
+        "message": {
+            "moved": "Đã chuyển thư mục"
+        }
+    },
+    "folder_picker": {
+        "open_children": "Mở thư mục con",
+        "view_only": "Bạn chỉ có quyền xem thư mục này"
     }
 }

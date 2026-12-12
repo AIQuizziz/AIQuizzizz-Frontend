@@ -764,7 +764,11 @@
         "other": {
             "search_email_placeholder": "Add people, group members, or keep it yourself",
             "delete_warning": "Are your sure to remove this user?",
-            "search_ins": "Enter full email to search user"
+            "search_ins": "Enter full email to search user",
+            "inherited_from": "from {name}",
+            "inherited_from_parent": "inherited from a parent folder",
+            "inherited_hint": "Inherited access, change it on the parent folder",
+            "inherited_min": "This person already has {mode} access from a parent folder, you cannot pick a lower level"
         }
     },
     "detail_QS": {
@@ -1060,25 +1064,39 @@
             "create_title": "Update folder",
             "delete_folder_warning": "Are you sure to delete this folder?",
             "remove_question_set_warning": "Remove this question set from the folder?",
-            "remove_question_set_ins": "The question set stays in the library; it is only removed from this folder."
+            "remove_question_set_ins": "The question set stays in the library; it is only removed from this folder.",
+            "create_subfolder_title": "Create subfolder",
+            "delete_subtree": "Its subfolders are deleted too and cannot be restored. Question sets stay in your library."
         },
         "buttons": {
             "share_folder": "Share folder",
             "add_question_set": "Add question set",
             "add": "Add to folder",
-            "added": "In this folder"
+            "added": "In this folder",
+            "create_subfolder": "Subfolder",
+            "more": "More options"
         },
         "danger_zone": {
-            "title": "Danger Zone",
-            "sub_title": "Irreversible actions for your folder",
             "warning": "Delete folder",
-            "warning_explain": "Once you delete your folder, there is no going back. All your data will be permanently removed"
+            "warning_explain": "The folder and all its subfolders will be deleted and cannot be restored. Question sets are not deleted."
         },
         "message": {
             "question_set_added": "Question set added to the folder"
         },
         "other": {
             "items": "question sets"
+        },
+        "sections": {
+            "subfolders": "Subfolders",
+            "question_sets": "Question sets"
+        },
+        "empty": {
+            "no_subfolders": "No subfolders yet."
+        },
+        "menu": {
+            "rename": "Rename",
+            "move": "Move folder",
+            "delete": "Delete folder"
         }
     },
     "question_sets_search": {
@@ -1544,6 +1562,8 @@
         "PLAN_NOT_FOUND": "Plan not found",
         "FOLDER_NOT_FOUND": "Folder not found",
         "FOLDER_ALREADY_EXISTS": "Folder already exists",
+        "FOLDER_MOVE_INTO_ITSELF": "Cannot move a folder into itself or one of its subfolders",
+        "FOLDER_TOO_DEEP": "Folders cannot be nested more than 100 levels deep",
         "USER_NOT_HAVE_PERMISSION_IN_FOLDER": "User does not have permission in this folder",
         "TEST_IS_OVERDUE": "Test overdue!",
         "MAX_ATTEMPT_IN_THIS_TEST": "Maximum attempt reached in this test.",
@@ -1872,5 +1892,22 @@
             "save": "Save",
             "saved": "Review settings saved"
         }
+    },
+    "folder_move": {
+        "title": "Move folder",
+        "move_to_root": "Move to top level",
+        "buttons": {
+            "move": "Move"
+        },
+        "empty": "You have no folders to move into.",
+        "expand": "Expand folder",
+        "collapse": "Collapse folder",
+        "message": {
+            "moved": "Folder moved"
+        }
+    },
+    "folder_picker": {
+        "open_children": "Open subfolders",
+        "view_only": "You can only view this folder"
     }
 }

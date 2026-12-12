@@ -3,6 +3,7 @@ import ApiFolder from "@/api/ApiFolder";
 import FOLDER_SHARE_MODE from "@/constants/folderShareMode";
 import type FolderPageParams from "@/models/request/folder/folderPageParams";
 import type { Folder } from "@/models/response/folder/folder";
+import { formatFolderPath } from "@/services/FolderTreeService";
 
 import { ref, onMounted, reactive, computed, onUpdated, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -64,6 +65,10 @@ const loadReviewCounts = async () => {
         review_counts.value = {};
     }
 };
+
+// khi tìm theo tên, kết quả có ở mọi cấp: hiện đường dẫn tới thư mục cha để phân biệt trùng tên
+const parentPathOf = (folder: Folder): string =>
+    pageParams.folderName.trim() ? formatFolderPath(folder.path.slice(0, -1)) : "";
 
 const onRedirectToReview = (folderId: string) => {
     router.push({ name: "User_Review", query: { scope: "Folder", id: folderId } });
@@ -286,6 +291,9 @@ onMounted(async () => {
                             </div>
                             <div class="folder-name">
                                 {{ folder.name }}
+                                <div v-if="parentPathOf(folder)" class="folder-path">
+                                    {{ parentPathOf(folder) }}
+                                </div>
                                 <div
                                     v-if="review_counts[folder.folderTestId]"
                                     class="folder-review"
@@ -481,6 +489,15 @@ onMounted(async () => {
     height: 88%;
     border-radius: var(--ui-r-xs);
     background: var(--main-color);
+}
+
+.folder-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--c-text-muted);
 }
 
 .folder-review {

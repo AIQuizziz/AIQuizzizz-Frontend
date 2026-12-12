@@ -12,6 +12,12 @@ import { ref, computed, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Input from "../components/Common/Input.vue";
 import { useAuthStore } from "@/stores/AuthStore";
+import {
+    highestInheritedMode,
+    inheritedSourceName,
+    isInheritedShareRow,
+    shareModeRank,
+} from "@/services/FolderTreeService";
 
 import VISIBILITY from "@/constants/visibility";
 import PERMISSION from "@/constants/permissions";
@@ -34,6 +40,9 @@ interface UserPermission {
     email: string;
     fullName: string;
     shareMode: string;
+    /** Chỉ có ở thư mục: dòng quyền kế thừa từ thư mục cha (null/undefined = dòng trực tiếp) */
+    inheritedFromFolderId?: string | null;
+    inheritedFromFolderName?: string | null;
 }
 interface SearchUserWithEmail {
     id: string;
@@ -250,11 +259,17 @@ const updateSharedUsers = async ({
     }
 };
 const onShareWithResultUser = async (user: SearchUserWithEmail) => {
+    // người đã kế thừa quyền từ thư mục cha thì không được thêm mức thấp hơn mức đó
+    const inherited = highestInheritedMode(sharedUser.value, user.id);
+    const shareMode =
+        inherited && shareModeRank(inherited) > shareModeRank(PERMISSION.VIEW_ONLY)
+            ? inherited
+            : PERMISSION.VIEW_ONLY;
     await updateSharedUsers({
         sharingModels: [
             {
                 sharingUserId: user.id,
-                shareMode: PERMISSION.VIEW_ONLY,
+                shareMode,
             },
         ],
         successMsg: t("message.added_successfully"),
@@ -264,6 +279,16 @@ const onShareWithResultUser = async (user: SearchUserWithEmail) => {
 
 //change people permission
 const onChangePeoplePermission = async (userId: string, permission: string) => {
+    if (isOptionBelowInherited(userId, permission)) {
+        const inheritedMode = highestInheritedMode(sharedUser.value, userId);
+        message.warning(
+            t("share_modal.other.inherited_min", {
+                mode: t(`share_modal.permission.${inheritedMode}.mode`),
+            }),
+        );
+        await getSharedUser(); // đưa ô chọn về giá trị cũ
+        return;
+    }
     await updateSharedUsers({
         sharingModels: [
             {
@@ -287,9 +312,33 @@ const onConfirmRemovePeopleAccess = async (id: string) => {
     });
 };
 
+/** Đã có dòng trực tiếp, hoặc kế thừa quyền Owner (không thể thêm lại) thì không cho thêm nữa */
 const isSharedUserContain = (id: string) => {
-    return sharedUser.value.some((x) => x.userId === id);
+    return (
+        sharedUser.value.some((x) => x.userId === id && !isInheritedShareRow(x)) ||
+        highestInheritedMode(sharedUser.value, id) === PERMISSION.OWNER
+    );
 };
+
+//#region dòng kế thừa (thư mục): hiện mờ, chỉ đọc, không đi vào sharingModels/deleteUserIds
+const isInherited = (people: UserPermission) => isInheritedShareRow(people);
+
+const rowKey = (people: UserPermission) =>
+    `${people.userId}:${people.inheritedFromFolderId ?? "direct"}`;
+
+const inheritedText = (people: UserPermission) => {
+    const sourceName = inheritedSourceName(people, props.id);
+    return sourceName
+        ? t("share_modal.other.inherited_from", { name: sourceName })
+        : t("share_modal.other.inherited_from_parent");
+};
+
+/** Không cho hạ quyền của người xuống dưới mức họ đang kế thừa từ thư mục cha */
+const isOptionBelowInherited = (userId: string, option: string) => {
+    const inherited = highestInheritedMode(sharedUser.value, userId);
+    return !!inherited && shareModeRank(option) < shareModeRank(inherited);
+};
+//#endregion
 //#endregion
 
 //#region share in class
@@ -514,8 +563,11 @@ onMounted(() => {
                                 }}
                             </div>
                             <div class="list-item-container">
-                                <template v-for="people in sharedUser" :key="people.userId">
-                                    <div class="list-item">
+                                <template v-for="people in sharedUser" :key="rowKey(people)">
+                                    <div
+                                        class="list-item"
+                                        :class="{ 'list-item--inherited': isInherited(people) }"
+                                    >
                                         <img class="people-access-img" :src="user_image" alt="" />
                                         <div class="people-access-info">
                                             <span class="people-access-name">
@@ -524,8 +576,24 @@ onMounted(() => {
                                             <span v-if="people.fullName" class="people-access-email">
                                                 {{ people.email }}
                                             </span>
+                                            <span
+                                                v-if="isInherited(people)"
+                                                class="people-access-inherited"
+                                                :title="$t('share_modal.other.inherited_hint')"
+                                            >
+                                                {{ inheritedText(people) }}
+                                            </span>
                                         </div>
-                                        <div class="people-access-permission">
+                                        <div
+                                            v-if="isInherited(people)"
+                                            class="people-access-permission"
+                                        >
+                                            <span class="people-access-mode">
+                                                {{ t(`share_modal.permission.${people.shareMode}.mode`) }}
+                                            </span>
+                                            <span class="people-access-remove is-placeholder"></span>
+                                        </div>
+                                        <div v-else class="people-access-permission">
                                             <a-select
                                                 class="people-access-select"
                                                 :disabled="
@@ -543,6 +611,12 @@ onMounted(() => {
                                                 <a-select-option
                                                     v-for="option in permission_options"
                                                     :value="option.value"
+                                                    :disabled="
+                                                        isOptionBelowInherited(
+                                                            people.userId,
+                                                            option.value,
+                                                        )
+                                                    "
                                                 >
                                                     {{ option.label }}
                                                 </a-select-option>
@@ -868,6 +942,18 @@ onMounted(() => {
 
 .people-access-remove.is-placeholder {
     pointer-events: none;
+}
+
+.list-item--inherited {
+    opacity: 0.65;
+}
+.people-access-inherited {
+    font-size: 12px;
+    color: var(--c-text-muted);
+}
+.people-access-mode {
+    font-size: 14px;
+    color: var(--c-text-muted);
 }
 
 /* màn hẹp: thông tin người dùng một hàng, ô chọn quyền + nút gỡ xuống hàng dưới */

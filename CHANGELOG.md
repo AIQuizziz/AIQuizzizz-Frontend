@@ -6,6 +6,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Thư mục lồng nhau (tối đa 100 cấp)
+- **Trang thư mục**: danh sách chỉ hiện thư mục gốc; khi tìm theo tên thì kết quả ở mọi cấp, kèm đường dẫn thư mục cha dưới tên. Trang chi tiết có đường dẫn bấm được (`Thư mục › A › B`), mục "Thư mục con" (ô thư mục kèm số đếm và nút Ôn tính cả cây con, nút "+ Thư mục con"), menu `⋯` (Đổi tên, Chuyển, Xoá) và ẩn nút Chia sẻ / Thêm bộ khi chỉ có quyền xem. Đổi thư mục trên đường dẫn hoặc bấm thư mục con thì nạp lại ngay.
+- **Hộp "Chuyển thư mục"** (`MoveFolderModal`): cây thư mục của mình, nạp dần theo `parentId`, có "Đưa ra thư mục gốc"; chính thư mục đang chuyển bị làm mờ và không mở được.
+- **Hộp Chia sẻ (thư mục)**: dòng quyền kế thừa từ thư mục cha hiện mờ, chỉ đọc, kèm "từ {tên}" (không lộ tên khi người xem không thấy thư mục nguồn); không đưa vào `sharingModels` / `deleteUserIds`; không cho hạ quyền xuống dưới mức đang kế thừa.
+- **Hộp chọn thư mục** (`ChooseFolderModal`, `ShareToFolder`): nút mở để đi vào thư mục con, đường dẫn quay lên, đường dẫn thư mục cha khi tìm theo tên; `ShareToFolder` chỉ cho chọn thư mục có quyền sửa; `ChooseFolderQuestionSetModal` lấy đường dẫn đầy đủ làm tiêu đề.
+- Mã lỗi `FOLDER_MOVE_INTO_ITSELF`, `FOLDER_TOO_DEEP`; `ApiFolder.Move`, tham số `parentId`; `FolderTreeService` (có test) và composable `useFolderStack`.
+
+### Fixed — Thư mục lồng nhau
+- Trang chi tiết thư mục chia số đếm ôn tập thành nhóm 100 id mỗi lần gọi (`ReviewCountService`), nên thư mục có từ 100 thư mục con trở lên vẫn giữ huy hiệu và nút Ôn của chính nó. Lời cảnh báo xoá thư mục nói rõ xoá cả thư mục con và không xoá bộ câu hỏi.
+
 ### Added — Ôn tập kiểu Anki (lặp lại ngắt quãng)
 - **Trang ôn tập** (`/user/review?scope=Set|Folder|Due&id=`): thẻ từ vựng lật mặt rồi tự chấm 4 mức (Lại / Khó / Được / Dễ); các loại khác (trắc nghiệm, ghép đôi, sắp xếp, điền ngắn) trả lời rồi chấm tự động: sai thì "Tiếp" (= Lại), đúng thì chọn Khó / Được / Dễ; "Không biết" hiện đáp án. Mỗi nút ghi khoảng tới lần ôn sau ("10 phút", "4 ngày", "1,5 tháng"). Thẻ đang học quay lại trong phiên sau ít nhất 3 thẻ khác. Phím tắt Space / Enter và 1–4. Hết thẻ: màn "Xong phần hôm nay" (số thẻ đã ôn, số lần "Lại").
 - **Lối vào**: Thư viện có số "Mới N · Đến hạn M" và nút Ôn tập trên mỗi bộ, thêm bộ lọc "Đang ôn"; chi tiết bộ có ô Ôn tập cạnh Learn / Luyện thi; danh sách và chi tiết thư mục có số đếm và nút Ôn tập cả thư mục; trang chủ có ô "Ôn tập hôm nay" (tổng câu đến hạn, nút "Ôn tất cả"). Số đếm lấy một lần cho cả trang.

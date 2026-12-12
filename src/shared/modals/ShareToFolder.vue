@@ -3,15 +3,16 @@ import ApiFolder from "@/api/ApiFolder";
 import FOLDER_SHARE_MODE from "@/constants/folderShareMode";
 import type FolderPageParams from "@/models/request/folder/folderPageParams";
 import type { Folder } from "@/models/response/folder/folder";
+import { canEditFolder, formatFolderPath } from "@/services/FolderTreeService";
+import { useFolderStack } from "@/shared/composables/useFolderStack";
 
-import { ref, onMounted, reactive, computed, onUpdated } from "vue";
+import { ref, reactive, computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute, useRouter } from "vue-router";
+import { useRoute } from "vue-router";
 
 import Input from "@/shared/components/Common/Input.vue";
 
 const route = useRoute();
-const router = useRouter();
 
 const { t } = useI18n();
 
@@ -34,9 +35,20 @@ const pageParams = reactive({
     totalCount: 0,
     statusFilter: false, //serve as a flag to check if pageParams is in url
 });
+
+// đi vào thư mục con: khi đang tìm theo tên thì tìm ở mọi cấp, bỏ qua vị trí đang đứng
+const { stack, currentParentId, enter, goTo, reset } = useFolderStack();
+const searching = computed(() => pageParams.folderName.trim() !== "");
+const inFolder = computed(() => !searching.value && stack.value.length > 0);
+
 const getData = async () => {
     try {
-        let result = await ApiFolder.GetAllByLimit(pageParams as FolderPageParams);
+        let result = await ApiFolder.GetAllByLimit({
+            ...(pageParams as FolderPageParams),
+            parentId: searching.value ? undefined : currentParentId.value,
+            // lọc quyền chỉ áp cho danh sách gốc và kết quả tìm; trong một thư mục thì hiện hết
+            shareMode: inFolder.value ? "" : (pageParams.shareMode as string),
+        });
         if (result.data.success) {
             let resultData = result.data.data;
             folder_data.value = resultData.items;
@@ -49,19 +61,6 @@ const getData = async () => {
     }
 };
 
-//update when page change (url)
-onUpdated(() => {
-    if (Object.keys(route.query).length === 0) {
-        pageParams.pageNumber = route.query.pageNumber || 1;
-        pageParams.pageSize = route.query.pageSize || 10;
-        pageParams.folderName = route.query.folderName?.toString() || "";
-        pageParams.shareMode = route.query.shareMode || folder_share_mode_options.value[0].value;
-        pageParams.statusFilter = true;
-
-        getData();
-    }
-});
-
 //change when page change (pageParams)
 const onPaginationChange = (page: number, pageSize: number) => {
     pageParams.pageNumber = page;
@@ -70,13 +69,31 @@ const onPaginationChange = (page: number, pageSize: number) => {
     getData();
 };
 
+const onEnterFolder = async (folder: Folder) => {
+    enter(folder);
+    pageParams.pageNumber = 1;
+    await getData();
+};
+
+const onGoToLevel = async (index: number) => {
+    goTo(index);
+    pageParams.pageNumber = 1;
+    await getData();
+};
+
+// khi tìm theo tên, hiện thư mục cha để phân biệt các thư mục trùng tên
+const parentPathOf = (folder: Folder): string =>
+    searching.value ? formatFolderPath(folder.path.slice(0, -1)) : "";
+
 //#endregion
 
 //#region modal
 const modal_open = ref(false);
 
-const openModal = () => {
+const openModal = async () => {
     modal_open.value = true;
+    reset();
+    await getData();
 };
 
 const closeModal = () => {
@@ -91,7 +108,9 @@ defineExpose({
 
 const emit = defineEmits<(e: "addToFolder", folder: Folder) => void>();
 
+// chỉ thư mục có quyền Owner/Editable (đã tính kế thừa) mới thêm được bộ vào
 const handleAddToFolder = (folder: Folder) => {
+    if (!canEditFolder(folder.shareMode)) return;
     emit("addToFolder", folder);
 };
 //#endregion
@@ -133,6 +152,7 @@ const handleAddToFolder = (folder: Folder) => {
                                 class="me-3"
                                 v-model:value="pageParams.shareMode"
                                 style="width: 200px"
+                                :disabled="inFolder"
                                 @change="getData"
                             >
                                 <a-select-option
@@ -155,18 +175,59 @@ const handleAddToFolder = (folder: Folder) => {
                             </div>
                         </div>
                     </div>
+                    <nav v-if="inFolder" class="folder-crumbs" :aria-label="$t('folder_index.title')">
+                        <button type="button" class="folder-crumb" @click="onGoToLevel(-1)">
+                            {{ $t("folder_index.title") }}
+                        </button>
+                        <template v-for="(item, index) in stack" :key="item.id">
+                            <span class="folder-crumb-sep" aria-hidden="true">›</span>
+                            <span v-if="index === stack.length - 1" class="folder-crumb-current">
+                                {{ item.name }}
+                            </span>
+                            <button
+                                v-else
+                                type="button"
+                                class="folder-crumb"
+                                @click="onGoToLevel(index)"
+                            >
+                                {{ item.name }}
+                            </button>
+                        </template>
+                    </nav>
                     <div class="folder-container">
                         <template v-if="folder_data.length > 0">
                             <div
                                 class="folder"
+                                :class="{ 'folder--readonly': !canEditFolder(folder.shareMode) }"
                                 v-for="folder in folder_data"
+                                :key="folder.folderTestId"
+                                :title="
+                                    canEditFolder(folder.shareMode)
+                                        ? undefined
+                                        : $t('folder_picker.view_only')
+                                "
                                 @click="handleAddToFolder(folder)"
                             >
                                 <div class="folder-icon">
                                     <div class="folder-top"></div>
                                     <div class="folder-body"></div>
                                 </div>
-                                <div class="folder-name">{{ folder.name }}</div>
+                                <div class="folder-name">
+                                    {{ folder.name }}
+                                    <div v-if="parentPathOf(folder)" class="folder-path">
+                                        {{ parentPathOf(folder) }}
+                                    </div>
+                                </div>
+                                <button
+                                    v-if="folder.hasChildren"
+                                    type="button"
+                                    class="folder-open-btn"
+                                    :title="$t('folder_picker.open_children')"
+                                    :aria-label="$t('folder_picker.open_children')"
+                                    @click.stop="onEnterFolder(folder)"
+                                >
+                                    <i class="bx bx-chevron-right"></i>
+                                </button>
                             </div>
                         </template>
                         <template v-else>
@@ -240,6 +301,72 @@ const handleAddToFolder = (folder: Folder) => {
 .folder:hover {
     background-color: var(--c-surface);
     border-color: var(--main-color);
+}
+
+.folder--readonly {
+    cursor: not-allowed;
+}
+.folder--readonly .folder-icon,
+.folder--readonly .folder-name {
+    opacity: 0.5;
+}
+.folder--readonly:hover {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.folder-crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+.folder-crumb {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--c-primary-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+.folder-crumb:hover {
+    text-decoration: underline;
+}
+.folder-crumb-current {
+    font-weight: 600;
+    color: var(--c-text);
+}
+.folder-crumb-sep {
+    color: var(--c-text-muted);
+}
+.folder-path {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--c-text-muted);
+}
+.folder-open-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-left: 4px;
+    padding: 0;
+    border: 1px solid var(--content-item-border-color);
+    border-radius: var(--ui-r-sm);
+    background: var(--c-surface);
+    color: var(--c-text-muted);
+    cursor: pointer;
+}
+.folder-open-btn:hover {
+    border-color: var(--main-color);
+    color: var(--c-primary-text);
 }
 
 .title-container {

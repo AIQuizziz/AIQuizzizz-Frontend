@@ -3,8 +3,9 @@ import ApiFolder from "@/api/ApiFolder";
 import type FolderQuestionSetPageParams from "@/models/request/folder/folderQuestionSetPageParams";
 import type { FolderQuestionSet } from "@/models/response/folder/folder";
 import type { Folder } from "@/models/response/folder/folder";
+import { formatFolderPath } from "@/services/FolderTreeService";
 
-import { ref, reactive, watch } from "vue";
+import { ref, reactive, watch, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 
@@ -19,6 +20,11 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+
+// tiêu đề là đường dẫn đầy đủ để phân biệt thư mục trùng tên ở các cấp khác nhau
+const folderTitle = computed(() =>
+    props.folder ? formatFolderPath(props.folder.path) || props.folder.name : "",
+);
 
 //#region pagination
 const question_set_data = ref<FolderQuestionSet[]>([]);
@@ -134,7 +140,7 @@ defineExpose({
                     <div class="title-container">
                         <div class="main-title">
                             <span>
-                                {{ $t("create_test_modals.folder", { name: folder?.name }) }}
+                                {{ $t("create_test_modals.folder", { name: folderTitle }) }}
                             </span>
                             <br />
                             <span>
