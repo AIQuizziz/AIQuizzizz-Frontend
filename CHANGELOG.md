@@ -6,6 +6,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Fixed — Phân trang lơ lửng giữa màn hình
+
+- Trang danh sách có phân trang (Thư viện, Bộ tự luận, Thư mục, Lớp học, Quản lý tài khoản...): khung danh sách giãn tới đáy màn hình, thanh phân trang nằm ở đáy khung thay vì ngay dưới danh sách ngắn.
+
 ### Changed — Bố cục máy tính
 - Từ 992px, layout người dùng và admin ẩn thanh Header trên cùng (chỉ có logo và Hướng dẫn, đều đã có ở sidebar); sidebar dính sát đỉnh màn hình. Dưới 992px giữ Header vì có nút mở menu.
 - Logo AIQuizizz chuyển vào đầu sidebar (`SidebarLogo`, về Dashboard), sidebar thu gọn thì hiện "AQ"; drawer < 992px ẩn logo này vì Header đã có.

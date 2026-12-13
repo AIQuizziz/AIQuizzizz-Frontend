@@ -252,6 +252,30 @@ body {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+/* Trang danh sách có phân trang: trang cao ít nhất bằng màn hình, khung chứa danh sách giãn tới đáy
+   và thanh phân trang nằm ở đáy khung, không lơ lửng giữa màn hình khi danh sách ngắn.
+   --page-min-height đổi ở responsive.css khi có header di động (< 992px). */
+.page-container:has(.pagination-container) {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--page-min-height, 100vh);
+}
+.page-container:has(.pagination-container) > .content {
+    flex: 1 0 auto;
+    justify-content: flex-start;
+    padding-bottom: 16px;
+}
+.page-container > .content > .content-item:has(> .pagination-container) {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.page-container > .content > .pagination-container,
+.page-container > .content > .content-item > .pagination-container {
+    margin-top: auto;
+    padding-top: 16px;
+}
+
 .title-container {
     width: 100%;
     color: var(--text-color);

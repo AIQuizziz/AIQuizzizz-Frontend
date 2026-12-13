@@ -110,6 +110,8 @@ svg {
     .page-container {
         width: 100% !important;
         margin-left: 0 !important;
+        /* header di động cao 60px nằm trên trang (xem main.css, trang danh sách có phân trang) */
+        --page-min-height: calc(100dvh - 60px);
     }
     /* Ant Design tables scroll horizontally inside their card instead of being clipped */
     .ant-table-content,
