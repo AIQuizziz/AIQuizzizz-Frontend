@@ -9,7 +9,7 @@ const handleSidebarUpdate = (activeItem: string) => {
 };
 </script>
 <template>
-    <Header show-menu />
+    <Header show-menu desktop-hidden />
     <!-- <div class="d-flex"> -->
     <div class="layout-container">
         <div>

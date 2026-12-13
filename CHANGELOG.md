@@ -6,6 +6,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Changed — Bố cục máy tính
+- Từ 992px, layout người dùng và admin ẩn thanh Header trên cùng (chỉ có logo và Hướng dẫn, đều đã có ở sidebar); sidebar dính sát đỉnh màn hình. Dưới 992px giữ Header vì có nút mở menu.
+
+### Fixed — Mở bộ câu hỏi từ thư mục
+- Bấm xem bộ câu hỏi trong trang chi tiết thư mục giờ mở `?folder=<id>`: sidebar vẫn sáng mục "Thư mục", nút quay lại (và chuyển trang sau khi xoá bộ) về đúng thư mục đó thay vì Thư viện.
+
 ### Added — Thư mục lồng nhau (tối đa 100 cấp)
 - **Trang thư mục**: danh sách chỉ hiện thư mục gốc; khi tìm theo tên thì kết quả ở mọi cấp, kèm đường dẫn thư mục cha dưới tên. Trang chi tiết có đường dẫn bấm được (`Thư mục › A › B`), mục "Thư mục con" (ô thư mục kèm số đếm và nút Ôn tính cả cây con, nút "+ Thư mục con"), menu `⋯` (Đổi tên, Chuyển, Xoá) và ẩn nút Chia sẻ / Thêm bộ khi chỉ có quyền xem. Đổi thư mục trên đường dẫn hoặc bấm thư mục con thì nạp lại ngay.
 - **Hộp "Chuyển thư mục"** (`MoveFolderModal`): cây thư mục của mình, nạp dần theo `parentId`, có "Đưa ra thư mục gốc"; chính thư mục đang chuyển bị làm mờ và không mở được.
