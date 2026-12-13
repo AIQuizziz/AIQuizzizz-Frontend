@@ -783,6 +783,7 @@
         },
         "other": {
             "library": "Thư viện",
+            "folder": "Thư mục",
             "created_by": "Tạo bởi {username}",
             "reviews": "đánh giá",
             "questions": "Câu hỏi ({number})",

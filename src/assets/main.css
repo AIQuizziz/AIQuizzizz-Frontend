@@ -9,10 +9,11 @@ body {
     padding: 16px;
     transition: width 0.2s ease-in-out;
     width: 240px;
-    height: calc(100vh - 60px);
+    /* từ 992px layout ẩn thanh Header nên sidebar dính sát đỉnh; < 992px là drawer (responsive.css) */
+    height: 100vh;
     z-index: 1;
     position: sticky;
-    top: 60px;
+    top: 0;
 }
 
 .sidebar-container.shrink {

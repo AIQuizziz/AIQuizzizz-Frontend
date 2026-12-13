@@ -4,7 +4,8 @@ import { useAuthStore } from "@/stores/AuthStore";
 import { sidebarOpen, toggleSidebarDrawer } from "@/shared/composables/useSidebar";
 
 // showMenu: hiện nút hamburger (chỉ hiển thị < 992px) để mở sidebar dạng drawer
-const props = defineProps<{ showMenu?: boolean }>();
+// desktopHidden: ẩn cả thanh từ 992px (layout có sidebar cố định thì thanh này không có việc gì)
+const props = defineProps<{ showMenu?: boolean; desktopHidden?: boolean }>();
 
 const authStore = useAuthStore();
 
@@ -13,7 +14,7 @@ const isUserLogged = authStore.checkUser();
 onMounted(() => {});
 </script>
 <template>
-    <div class="header">
+    <div :class="['header', { 'header--desktop-hidden': props.desktopHidden }]">
         <button
             v-if="props.showMenu"
             type="button"
@@ -197,6 +198,12 @@ onMounted(() => {});
 
 .header-authentication-navigator a:nth-child(2):hover {
     background-position: 100% 50%;
+}
+
+@media screen and (min-width: 992px) {
+    .header--desktop-hidden {
+        display: none;
+    }
 }
 
 @media screen and (max-width: 991.98px) {

@@ -783,6 +783,7 @@
         },
         "other": {
             "library": "Library",
+            "folder": "Folder",
             "created_by": "Created by {username}",
             "reviews": "reviews",
             "questions": "Questions ({number})",

@@ -35,6 +35,17 @@ const router = useRouter();
 const loading = ref(false);
 const question_set_id = ref(route.params.id);
 
+// mở từ một thư mục (?folder=<id>): sidebar giữ mục "Thư mục", nút quay lại về thư mục đó thay vì Thư viện
+const fromFolderId = computed(() => {
+    const value = route.query.folder;
+    return typeof value === "string" && value ? value : null;
+});
+const backLink = computed(() =>
+    fromFolderId.value
+        ? { name: "User_Folder_Detail", params: { id: fromFolderId.value } }
+        : { name: "User_Library" },
+);
+
 const quiz = ref<QuestionSet>({
     id: "",
     name: "",
@@ -296,7 +307,7 @@ const onDelete = () => {
                 return;
             }
             message.success(t("message.deleted_successfully"));
-            router.push({ name: "User_Library" });
+            router.push(backLink.value);
         },
     });
 };
@@ -330,11 +341,11 @@ const onFilter = () => {
     questions.value = filtered;
 };
 
-// các trang con của thư viện: highlight mục "Quizzes" ở sidebar
+// trang con của thư viện: highlight mục "Quizzes" ở sidebar, hoặc "Thư mục" khi mở từ một thư mục
 const emit = defineEmits(["updateSidebar"]);
 
 onMounted(async () => {
-    emit("updateSidebar", "library");
+    emit("updateSidebar", fromFolderId.value ? "folder" : "library");
     //get api quiz + check visibility to current user
     //format url
     await getData();
@@ -349,10 +360,10 @@ onMounted(async () => {
     <div class="content">
         <RouterLink
             class="navigator-back-link d-flex align-items-center p-2"
-            :to="{ name: 'User_Library' }"
+            :to="backLink"
         >
             <i class="me-1 bx bx-chevron-left"></i>
-            {{ $t("detail_QS.other.library") }}
+            {{ fromFolderId ? $t("detail_QS.other.folder") : $t("detail_QS.other.library") }}
         </RouterLink>
         <div class="content-item">
             <div v-if="loading">

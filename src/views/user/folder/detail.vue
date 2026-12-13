@@ -407,6 +407,8 @@ const onRedirectToDetail = (questionSetId: string) => {
     router.push({
         name: "User_QuestionSet_Detail",
         params: { id: questionSetId },
+        // trang chi tiết dùng để giữ mục "Thư mục" trên sidebar và quay lại đúng thư mục này
+        query: { folder: folderId.value },
     });
 };
 
