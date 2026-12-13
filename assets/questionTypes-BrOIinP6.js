@@ -1,0 +1,1 @@
+const T={MULTIPLE_CHOICE:"MultipleChoice",MATCHING:"Matching",ORDERING:"Ordering",SHORT_TEXT:"ShortText",LANGUAGE_FLASHCARD:"LanguageFlashcard"},E=[T.MULTIPLE_CHOICE,T.MATCHING,T.ORDERING,T.SHORT_TEXT];export{E as C,T as Q};
