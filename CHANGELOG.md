@@ -8,6 +8,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ### Changed — Bố cục máy tính
 - Từ 992px, layout người dùng và admin ẩn thanh Header trên cùng (chỉ có logo và Hướng dẫn, đều đã có ở sidebar); sidebar dính sát đỉnh màn hình. Dưới 992px giữ Header vì có nút mở menu.
+- Logo AIQuizizz chuyển vào đầu sidebar (`SidebarLogo`, về Dashboard), sidebar thu gọn thì hiện "AQ"; drawer < 992px ẩn logo này vì Header đã có.
 
 ### Fixed — Mở bộ câu hỏi từ thư mục
 - Bấm xem bộ câu hỏi trong trang chi tiết thư mục giờ mở `?folder=<id>`: sidebar vẫn sáng mục "Thư mục", nút quay lại (và chuyển trang sau khi xoá bộ) về đúng thư mục đó thay vì Thư viện.

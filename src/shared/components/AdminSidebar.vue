@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import UserAvatar from "@/shared/components/Common/UserAvatar.vue";
+import SidebarLogo from "@/shared/components/SidebarLogo.vue";
 
 import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
 import { useAuthStore } from "@/stores/AuthStore";
@@ -88,6 +89,7 @@ const onSignOut = () => {
             <i class="bx bx-left-arrow-alt"></i>
         </button>
         <div class="sidebar-wrapper">
+            <SidebarLogo :to="{ name: 'User_Dashboard' }" :compact="isShrinkView" />
             <ul class="sidebar-list">
                 <!-- <li :class="['sidebar-listItem active', { active: activeItem === 'dashboard' }]">
                     <RouterLink :to="{ name: 'Admin_Dashboards_View' }">
