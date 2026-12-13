@@ -10,6 +10,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - Từ 992px, layout người dùng và admin ẩn thanh Header trên cùng (chỉ có logo và Hướng dẫn, đều đã có ở sidebar); sidebar dính sát đỉnh màn hình. Dưới 992px giữ Header vì có nút mở menu.
 - Logo AIQuizizz chuyển vào đầu sidebar (`SidebarLogo`, về Dashboard), sidebar thu gọn thì hiện "AQ"; drawer < 992px ẩn logo này vì Header đã có.
 
+### Fixed — Ô thư mục lệch nhau
+- Trang Thư mục và mục "Thư mục con" dùng chung `FolderTile`: các ô cùng hàng cao bằng nhau, biểu tượng và tên căn đầu ô; số đếm ôn tập và nút "Ôn tập" luôn trên một dòng cao cố định (ô không có nút vẫn giữ dòng này), số đếm dài thì cắt "…" kèm tooltip. Trước đây nút chỉ có ở vài ô và hay rớt xuống dòng riêng làm các ô lệch nhau.
+
 ### Fixed — Mở bộ câu hỏi từ thư mục
 - Bấm xem bộ câu hỏi trong trang chi tiết thư mục giờ mở `?folder=<id>`: sidebar vẫn sáng mục "Thư mục", nút quay lại (và chuyển trang sau khi xoá bộ) về đúng thư mục đó thay vì Thư viện.
 

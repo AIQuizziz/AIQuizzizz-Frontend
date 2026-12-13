@@ -12,7 +12,7 @@ import { useRoute, useRouter } from "vue-router";
 
 import Input from "@/shared/components/Common/Input.vue";
 import ApiReview from "@/api/ApiReview";
-import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
+import FolderTile from "@/shared/components/Folder/FolderTile.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 import { message } from "ant-design-vue";
 
@@ -280,42 +280,15 @@ onMounted(async () => {
                 </div>
                 <div v-else class="folder-container">
                     <template v-if="folder_data.length > 0">
-                        <div
-                            class="folder"
+                        <FolderTile
                             v-for="folder in folder_data"
-                            @click="onRedirectToFolderDetail(folder.folderTestId)"
-                        >
-                            <div class="folder-icon">
-                                <div class="folder-top"></div>
-                                <div class="folder-body"></div>
-                            </div>
-                            <div class="folder-name">
-                                {{ folder.name }}
-                                <div v-if="parentPathOf(folder)" class="folder-path">
-                                    {{ parentPathOf(folder) }}
-                                </div>
-                                <div
-                                    v-if="review_counts[folder.folderTestId]"
-                                    class="folder-review"
-                                >
-                                    <ReviewCountBadge
-                                        :counts="review_counts[folder.folderTestId]"
-                                    />
-                                    <a-button
-                                        v-if="
-                                            review_counts[folder.folderTestId].new +
-                                                review_counts[folder.folderTestId].due >
-                                            0
-                                        "
-                                        size="small"
-                                        class="folder-review-btn"
-                                        @click.stop="onRedirectToReview(folder.folderTestId)"
-                                    >
-                                        {{ $t("review.start") }}
-                                    </a-button>
-                                </div>
-                            </div>
-                        </div>
+                            :key="folder.folderTestId"
+                            :name="folder.name"
+                            :path="parentPathOf(folder)"
+                            :counts="review_counts[folder.folderTestId]"
+                            @open="onRedirectToFolderDetail(folder.folderTestId)"
+                            @review="onRedirectToReview(folder.folderTestId)"
+                        />
                     </template>
                     <template v-else>
                         <div class="w-100 m-2 d-flex justify-content-center">
@@ -445,7 +418,7 @@ onMounted(async () => {
 
 .folder-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     grid-auto-rows: min-content;
     gap: 12px;
     align-content: start;
@@ -456,72 +429,4 @@ onMounted(async () => {
     grid-column: 1 / -1;
 }
 
-.folder {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    min-width: 0;
-    margin: 0;
-    padding: 12px 14px;
-    background-color: var(--content-item-background-color);
-    border: 1px solid var(--content-item-border-color);
-    border-radius: var(--ui-r-md);
-    transition: border-color 0.15s ease-in-out;
-}
-.folder:hover {
-    background-color: var(--content-item-background-color);
-    border-color: var(--main-color);
-}
-
-.folder-icon {
-    flex: none;
-    width: 44px;
-    height: 32px;
-    border-radius: var(--ui-r-xs);
-}
-.folder-top {
-    height: 25%;
-    border-radius: var(--ui-r-xs);
-    background-color: color-mix(in srgb, var(--main-color) 70%, var(--c-surface));
-}
-.folder-body {
-    height: 88%;
-    border-radius: var(--ui-r-xs);
-    background: var(--main-color);
-}
-
-.folder-path {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-size: 12px;
-    font-weight: 400;
-    color: var(--c-text-muted);
-}
-
-.folder-review {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    margin-top: 4px;
-    font-weight: 400;
-}
-
-.folder-review-btn {
-    color: var(--main-color);
-    border-color: var(--main-color);
-}
-
-.folder-name {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-    max-width: none;
-    margin-top: 0;
-    font-size: 14px;
-    font-weight: 600;
-    text-align: left;
-}
 </style>
