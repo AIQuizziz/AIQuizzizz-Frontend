@@ -117,6 +117,8 @@ const getData = async () => {
             TransferQuestionData.transformResponseToRequest(x),
         );
         questions.value = quiz_questions.value;
+        // giữ các bộ lọc đang bật (loại câu, tìm kiếm, "Cần sửa") sau khi tải lại
+        onFilter();
 
         await getPermission();
         await nextTick();
@@ -634,9 +636,11 @@ onMounted(async () => {
                                 class="need-fix-badge"
                             >
                                 {{
-                                    t("question_feedback.open_down", {
-                                        count: openDownOf(question.id),
-                                    })
+                                    t(
+                                        "question_feedback.open_down",
+                                        { count: openDownOf(question.id) },
+                                        openDownOf(question.id),
+                                    )
                                 }}
                             </span>
                         </div>

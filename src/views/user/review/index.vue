@@ -19,6 +19,7 @@ import ReviewAnswerInput from "@/shared/components/Review/ReviewAnswerInput.vue"
 import ReviewFlipCard from "@/shared/components/Review/ReviewFlipCard.vue";
 import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
 import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
+import { shouldIgnoreReviewKey } from "@/services/ReviewKeyService";
 import FlashcardAutoplayToggle from "@/shared/components/Flashcard/FlashcardAutoplayToggle.vue";
 import { useFlashcardAutoplay } from "@/shared/composables/useFlashcardAutoplay";
 import ReviewRatingBar, {
@@ -328,9 +329,8 @@ const onPrimaryAction = () => {
 const onKeydown = (event: KeyboardEvent) => {
     if (loading.value || done.value || !current.value) return;
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-    // phím trong popover đánh giá (chip lý do, ô ghi chú, nút Lưu) là của popover, không phải phím tắt chấm thẻ;
-    // nút 👍/👎 tự bỏ focus sau khi lưu nên không cần chặn ở đây
-    if ((event.target as HTMLElement | null)?.closest?.(".question-feedback-popover")) return;
+    // popover đánh giá: mọi phím là của popover; nút 👍/👎: Enter/Space để nút tự kích hoạt, 1–4 vẫn chấm thẻ
+    if (shouldIgnoreReviewKey(event)) return;
     const editable = isEditable(event.target);
 
     if (event.key === "Enter" && !event.shiftKey) {

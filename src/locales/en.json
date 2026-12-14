@@ -1930,6 +1930,6 @@
         "saved": "Rating saved",
         "error": "Could not save the rating",
         "need_fix_filter": "Needs fixing",
-        "open_down": "{count} people think it needs fixing"
+        "open_down": "{count} person thinks it needs fixing | {count} people think it needs fixing"
     }
 }
