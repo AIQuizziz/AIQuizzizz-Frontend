@@ -54,6 +54,34 @@ describe("useQuestionFeedback", () => {
         expect(Object.keys(byId.value)).toHaveLength(250);
     });
 
+    it("chạy song song tối đa 4 lô cùng lúc", async () => {
+        let inFlight = 0;
+        let peak = 0;
+        mine.mockImplementation(async () => {
+            inFlight++;
+            peak = Math.max(peak, inFlight);
+            await new Promise((resolve) => setTimeout(resolve, 5));
+            inFlight--;
+            return reply([]);
+        });
+        const { byId, load } = useQuestionFeedback();
+        await load(Array.from({ length: 1000 }, (_, i) => `id${i}`));
+        expect(mine).toHaveBeenCalledTimes(10);
+        expect(peak).toBe(4);
+        expect(Object.keys(byId.value)).toHaveLength(1000);
+    });
+
+    it("một lô lỗi không ghi gì và không chặn các lô còn lại", async () => {
+        mine.mockImplementation(async (ids) => {
+            if (ids[0] === "id0") throw new Error("network");
+            return reply([]);
+        });
+        const { byId, load } = useQuestionFeedback();
+        await load(Array.from({ length: 250 }, (_, i) => `id${i}`));
+        expect("id0" in byId.value).toBe(false);
+        expect(Object.keys(byId.value)).toHaveLength(150);
+    });
+
     it("lỗi mạng thì bỏ qua, không ghi id đó và không ném lỗi", async () => {
         mine.mockRejectedValueOnce(new Error("network"));
         const { byId, load } = useQuestionFeedback();

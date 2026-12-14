@@ -48,6 +48,8 @@ const onPopoverOpenChange = (open: boolean) => {
         note.value = isDown.value ? (current.value?.note ?? "") : "";
     }
     popoverOpen.value = open;
+    // đóng popover mà không lưu: bỏ focus nút 👎 để phím tắt của trang (Space/Enter) không mở lại popover
+    if (!open) blurButtons();
 };
 
 const toggleReason = (reason: FeedbackReason, checked: boolean) => {
@@ -70,7 +72,7 @@ const run = async (action: () => Promise<QuestionFeedback | null>): Promise<bool
         emit("change", await action());
         return true;
     } catch {
-        message.error(t("question_feedback.error"));
+        // thông báo lỗi đã hiện ở interceptor của Api; giữ nguyên popover để người dùng thử lại
         return false;
     } finally {
         submitting.value = false;

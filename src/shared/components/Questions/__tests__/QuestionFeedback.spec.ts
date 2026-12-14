@@ -78,6 +78,32 @@ describe("QuestionFeedback", () => {
         expect(document.activeElement).not.toBe(up().element);
     });
 
+    it("mở rồi đóng popover 👎 mà không lưu: nút 👎 không còn giữ focus", async () => {
+        render(null);
+        (down().element as HTMLButtonElement).focus();
+        await down().trigger("click");
+        await vi.waitFor(() =>
+            expect(document.body.querySelector(".question-feedback-save")).not.toBeNull(),
+        );
+        (down().element as HTMLButtonElement).focus();
+        await down().trigger("click"); // bấm lại 👎 để đóng popover
+        await vi.waitFor(() => expect(document.activeElement).not.toBe(down().element));
+        expect(save).not.toHaveBeenCalled();
+    });
+
+    it("lỗi khi lưu: popover vẫn mở và không phát change", async () => {
+        save.mockRejectedValue(new Error("400"));
+        render(null);
+        await down().trigger("click");
+        await vi.waitFor(() =>
+            expect(document.body.querySelector(".question-feedback-save")).not.toBeNull(),
+        );
+        (document.body.querySelector(".question-feedback-save") as HTMLElement).click();
+        await flushPromises();
+        expect(document.body.querySelector(".question-feedback-save")).not.toBeNull();
+        expect(wrapper!.emitted("change")).toBeUndefined();
+    });
+
     it("bấm 👍 khi đang 👍: gỡ đánh giá và phát change(null)", async () => {
         remove.mockResolvedValue({ data: {} } as never);
         render(feedback());

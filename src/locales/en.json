@@ -1499,6 +1499,7 @@
         "COMMON_GONE": "Resource no longer available",
         "COMMON_BAD_REQUEST": "Bad request",
         "COMMON_CONFLICT": "Conflict detected",
+        "QUESTION_FEEDBACK_NOT_ALLOWED": "You can't rate this question",
         "COMMON_TIMEOUT_ERROR": "Request timed out",
         "COMMON_UNAUTHORIZED": "User not authenticated",
         "COMMON_INVALID_MODEL": "Invalid model data",
@@ -1928,7 +1929,6 @@
         "remove": "Remove rating",
         "outdated": "You rated an earlier version of this question",
         "saved": "Rating saved",
-        "error": "Could not save the rating",
         "need_fix_filter": "Needs fixing",
         "open_down": "{count} person thinks it needs fixing | {count} people think it needs fixing"
     }
