@@ -8,7 +8,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ### Added — Đánh giá chất lượng câu hỏi
 - Nút 👍/👎 (`QuestionFeedback`, composable `useQuestionFeedback`) ở 3 màn hình: **Ôn tập** (sau khi lật thẻ hoặc kiểm tra đáp án, nằm trên hàng nút chấm), **Học** (sau khi trả lời, cạnh nút Bình luận), **Thi thử** (chỉ sau khi nộp bài, cạnh nút Giải thích). 👎 mở khung chọn lý do và ghi chú; bấm lại để sửa hoặc bỏ đánh giá. Đánh giá của câu đã được sửa sau khi chấm hiện như chưa chấm.
-- Ôn tập: phím tắt chấm thẻ (Space, Enter, 1–4) không kích hoạt khi đang ở trên nút đánh giá hay khung lý do.
+- Ôn tập: phím tắt chấm thẻ (Space, Enter, 1–4) không kích hoạt khi đang ở trong khung lý do/ghi chú của đánh giá.
+- Chi tiết bộ: mỗi câu có nút 👍/👎; người sửa được bộ thấy huy hiệu "n người thấy cần sửa" trên câu bị 👎 chưa xử lý và nút lọc "Cần sửa" cạnh ô tìm kiếm. Chấm/bỏ đánh giá thì số đếm đổi tại chỗ, không tải lại.
+- Nút 👍/👎 bỏ focus sau khi lưu xong, nên phím tắt chấm thẻ ở Ôn tập dùng lại được ngay; trang chỉ bỏ qua phím khi đang ở trong khung lý do/ghi chú.
 - Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
 
 ### Fixed — Phân trang lơ lửng giữa màn hình
