@@ -17,6 +17,8 @@ import RichContent from "@/shared/components/Common/RichContent.vue";
 import QuestionMediaView from "@/shared/components/Media/QuestionMediaView.vue";
 import ReviewAnswerInput from "@/shared/components/Review/ReviewAnswerInput.vue";
 import ReviewFlipCard from "@/shared/components/Review/ReviewFlipCard.vue";
+import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
+import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
 import FlashcardAutoplayToggle from "@/shared/components/Flashcard/FlashcardAutoplayToggle.vue";
 import { useFlashcardAutoplay } from "@/shared/composables/useFlashcardAutoplay";
 import ReviewRatingBar, {
@@ -64,6 +66,8 @@ const answerFailed = ref(false);
 const stats = reactive({ reviewed: 0, again: 0 });
 
 const answerInput = ref<InstanceType<typeof ReviewAnswerInput> | null>(null);
+
+const { byId: feedbackById, load: loadFeedback, set: setFeedback } = useQuestionFeedback();
 
 const title = computed(() =>
     scope.value === "Due" ? t("review.scope.due") : (session.value?.title ?? ""),
@@ -129,6 +133,8 @@ const showCurrent = () => {
 
 const trackCards = (cards: ReviewCard[]) => {
     cards.forEach((card) => loadedQuestions.push(card.question));
+    // đánh giá chất lượng: nạp một lần cho cả lô thẻ (không chặn việc ôn)
+    void loadFeedback(cards.map((card) => card.question.id));
 };
 
 const fetchSession = async (): Promise<ReviewSession | null> => {
@@ -322,6 +328,9 @@ const onPrimaryAction = () => {
 const onKeydown = (event: KeyboardEvent) => {
     if (loading.value || done.value || !current.value) return;
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    // phím trên nút đánh giá (và popover của nó) là của nút, không phải phím tắt chấm thẻ
+    const feedbackSelector = ".question-feedback, .question-feedback-popover";
+    if ((event.target as HTMLElement | null)?.closest?.(feedbackSelector)) return;
     const editable = isEditable(event.target);
 
     if (event.key === "Enter" && !event.shiftKey) {
@@ -468,6 +477,15 @@ onBeforeUnmount(() => {
                     <div v-if="answerFailed" class="review-answer-failed">
                         {{ $t("review.answer_failed") }}
                     </div>
+
+                    <QuestionFeedback
+                        v-if="ratingMode"
+                        :key="`feedback-${showing.key}`"
+                        class="review-feedback"
+                        :question-id="current.question.id"
+                        :feedback="feedbackById[current.question.id] ?? null"
+                        @change="(value) => setFeedback(current!.question.id, value)"
+                    />
 
                     <ReviewRatingBar
                         v-if="ratingMode"

@@ -94,6 +94,28 @@ describe("QuestionFeedback", () => {
         expect(wrapper!.emitted("change")![0]).toEqual([saved]);
     });
 
+    it("chip lý do bật được bằng bàn phím (Space)", async () => {
+        render(null);
+        await down().trigger("click");
+        await vi.waitFor(() =>
+            expect(document.body.querySelectorAll(".question-feedback-reason")).toHaveLength(5),
+        );
+        const chip = document.body.querySelector(".question-feedback-reason") as HTMLElement;
+        expect(chip.getAttribute("role")).toBe("checkbox");
+        expect(chip.getAttribute("tabindex")).toBe("0");
+        expect(chip.getAttribute("aria-checked")).toBe("false");
+        chip.dispatchEvent(
+            new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true }),
+        );
+        await flushPromises();
+        expect(chip.getAttribute("aria-checked")).toBe("true");
+        chip.dispatchEvent(
+            new KeyboardEvent("keydown", { key: " ", code: "Space", bubbles: true }),
+        );
+        await flushPromises();
+        expect(chip.getAttribute("aria-checked")).toBe("false");
+    });
+
     it("đang 👎: popover có nút Bỏ đánh giá", async () => {
         remove.mockResolvedValue({ data: {} } as never);
         render(feedback({ isPositive: false, reasons: ["typo"] }));

@@ -138,8 +138,14 @@ const onRemoveDown = async () => {
                             v-for="reason in FEEDBACK_REASONS"
                             :key="reason"
                             class="question-feedback-reason"
+                            role="checkbox"
+                            tabindex="0"
+                            :aria-checked="reasons.includes(reason)"
                             :checked="reasons.includes(reason)"
                             @change="(checked: boolean) => toggleReason(reason, checked)"
+                            @keydown.enter.space.prevent.stop="
+                                toggleReason(reason, !reasons.includes(reason))
+                            "
                         >
                             {{ t(`question_feedback.reasons.${reason}`) }}
                         </ACheckableTag>
@@ -255,10 +261,18 @@ const onRemoveDown = async () => {
 }
 
 .question-feedback-reasons :deep(.ant-tag-checkable) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
     margin: 0;
-    padding: 4px 10px;
+    padding: 4px 12px;
     border: 1px solid var(--c-border-strong);
     border-radius: 999px;
+}
+
+.question-feedback-reasons :deep(.ant-tag-checkable:focus-visible) {
+    outline: 2px solid var(--c-focus-ring);
+    outline-offset: 1px;
 }
 
 .question-feedback-actions {

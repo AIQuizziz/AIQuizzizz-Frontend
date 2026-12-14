@@ -6,6 +6,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Đánh giá chất lượng câu hỏi
+- Nút 👍/👎 (`QuestionFeedback`, composable `useQuestionFeedback`) ở 3 màn hình: **Ôn tập** (sau khi lật thẻ hoặc kiểm tra đáp án, nằm trên hàng nút chấm), **Học** (sau khi trả lời, cạnh nút Bình luận), **Thi thử** (chỉ sau khi nộp bài, cạnh nút Giải thích). 👎 mở khung chọn lý do và ghi chú; bấm lại để sửa hoặc bỏ đánh giá. Đánh giá của câu đã được sửa sau khi chấm hiện như chưa chấm.
+- Ôn tập: phím tắt chấm thẻ (Space, Enter, 1–4) không kích hoạt khi đang ở trên nút đánh giá hay khung lý do.
+- Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
+
 ### Fixed — Phân trang lơ lửng giữa màn hình
 
 - Trang danh sách có phân trang (Thư viện, Bộ tự luận, Thư mục, Lớp học, Quản lý tài khoản...): khung danh sách giãn tới đáy màn hình, thanh phân trang nằm ở đáy khung thay vì ngay dưới danh sách ngắn.
