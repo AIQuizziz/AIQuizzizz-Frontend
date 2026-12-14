@@ -59,6 +59,25 @@ describe("QuestionFeedback", () => {
         expect(wrapper!.emitted("change")![0]).toEqual([saved]);
     });
 
+    it("sau khi lưu 👍 xong, nút không còn giữ focus (phím tắt của trang dùng lại được)", async () => {
+        save.mockResolvedValue({ data: { data: feedback() } } as never);
+        render(null);
+        (up().element as HTMLButtonElement).focus();
+        expect(document.activeElement).toBe(up().element);
+        await up().trigger("click");
+        await flushPromises();
+        expect(document.activeElement).not.toBe(up().element);
+    });
+
+    it("sau khi gỡ 👍 xong, nút không còn giữ focus", async () => {
+        remove.mockResolvedValue({ data: {} } as never);
+        render(feedback());
+        (up().element as HTMLButtonElement).focus();
+        await up().trigger("click");
+        await flushPromises();
+        expect(document.activeElement).not.toBe(up().element);
+    });
+
     it("bấm 👍 khi đang 👍: gỡ đánh giá và phát change(null)", async () => {
         remove.mockResolvedValue({ data: {} } as never);
         render(feedback());

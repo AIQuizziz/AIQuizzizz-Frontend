@@ -328,9 +328,9 @@ const onPrimaryAction = () => {
 const onKeydown = (event: KeyboardEvent) => {
     if (loading.value || done.value || !current.value) return;
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
-    // phím trên nút đánh giá (và popover của nó) là của nút, không phải phím tắt chấm thẻ
-    const feedbackSelector = ".question-feedback, .question-feedback-popover";
-    if ((event.target as HTMLElement | null)?.closest?.(feedbackSelector)) return;
+    // phím trong popover đánh giá (chip lý do, ô ghi chú, nút Lưu) là của popover, không phải phím tắt chấm thẻ;
+    // nút 👍/👎 tự bỏ focus sau khi lưu nên không cần chặn ở đây
+    if ((event.target as HTMLElement | null)?.closest?.(".question-feedback-popover")) return;
     const editable = isEditable(event.target);
 
     if (event.key === "Enter" && !event.shiftKey) {

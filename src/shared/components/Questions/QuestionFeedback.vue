@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import {
     Button as AButton,
@@ -34,6 +34,8 @@ const current = computed(() => (props.feedback?.isOutdated ? null : props.feedba
 const isUp = computed(() => current.value?.isPositive === true);
 const isDown = computed(() => current.value?.isPositive === false);
 
+const upButton = ref<HTMLButtonElement | null>(null);
+const downButton = ref<HTMLButtonElement | null>(null);
 const submitting = ref(false);
 const popoverOpen = ref(false);
 const reasons = ref<FeedbackReason[]>([]);
@@ -54,6 +56,13 @@ const toggleReason = (reason: FeedbackReason, checked: boolean) => {
         : reasons.value.filter((item) => item !== reason);
 };
 
+// sau khi lưu xong trả focus về trang để phím tắt của màn hình chứa (vd Ôn tập) dùng lại được
+const blurButtons = () => {
+    for (const button of [upButton.value, downButton.value]) {
+        if (button && document.activeElement === button) button.blur();
+    }
+};
+
 const run = async (action: () => Promise<QuestionFeedback | null>): Promise<boolean> => {
     if (submitting.value) return false;
     submitting.value = true;
@@ -65,6 +74,9 @@ const run = async (action: () => Promise<QuestionFeedback | null>): Promise<bool
         return false;
     } finally {
         submitting.value = false;
+        // nút vừa bị disable trong lúc lưu: chờ bật lại rồi mới bỏ focus
+        await nextTick();
+        blurButtons();
     }
 };
 
@@ -113,6 +125,7 @@ const onRemoveDown = async () => {
     <div class="question-feedback">
         <button
             type="button"
+            ref="upButton"
             class="question-feedback-btn question-feedback-up"
             :class="{ 'is-active': isUp }"
             :aria-pressed="isUp"
@@ -177,6 +190,7 @@ const onRemoveDown = async () => {
                 </div>
             </template>
             <button
+                ref="downButton"
                 type="button"
                 class="question-feedback-btn question-feedback-down"
                 :class="{ 'is-active': isDown }"
