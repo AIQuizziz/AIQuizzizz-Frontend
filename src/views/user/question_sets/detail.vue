@@ -22,6 +22,13 @@ import Validator from "@/services/Validator";
 import ApiReview from "@/api/ApiReview";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
+import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
+import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
+import ApiQuestionFeedback from "@/api/ApiQuestionFeedback";
+import type {
+    QuestionFeedback as QuestionFeedbackValue,
+    QuestionFeedbackSummary,
+} from "@/models/questionFeedback";
 
 import { useI18n } from "vue-i18n";
 import dayjs from "dayjs";
@@ -110,6 +117,8 @@ const getData = async () => {
             TransferQuestionData.transformResponseToRequest(x),
         );
         questions.value = quiz_questions.value;
+        // giữ các bộ lọc đang bật (loại câu, tìm kiếm, "Cần sửa") sau khi tải lại
+        onFilter();
 
         await getPermission();
         await nextTick();
@@ -274,6 +283,51 @@ const getPermission = async () => {
 };
 //#endregion
 
+//#region question feedback
+const { byId: feedbackById, load: loadFeedback, set: setFeedback } = useQuestionFeedback();
+// số đánh giá chưa xử lý theo câu (chỉ người sửa được bộ mới xem được); thiếu = 0
+const feedbackCounts = ref<Record<string, QuestionFeedbackSummary>>({});
+const needFixOnly = ref(false);
+
+const openDownOf = (questionId: string): number => feedbackCounts.value[questionId]?.openDown ?? 0;
+const needFixCount = computed(
+    () => quiz_questions.value.filter((x) => openDownOf(x.id) > 0).length,
+);
+
+const loadFeedbackSummary = async () => {
+    if (!permission.value.canEdit) return;
+    try {
+        const result = await ApiQuestionFeedback.summary(quiz.value.id);
+        const items: QuestionFeedbackSummary[] = result.data?.data ?? [];
+        feedbackCounts.value = Object.fromEntries(items.map((item) => [item.questionId, item]));
+    } catch {
+        // không xem được tổng hợp: bỏ qua, không hiện huy hiệu và bộ lọc
+    }
+};
+
+// đánh giá chưa lỗi thời của chính mình đang nằm trong số đếm: trừ phần cũ, cộng phần mới
+const onFeedbackChange = (questionId: string, value: QuestionFeedbackValue | null) => {
+    const previous = feedbackById.value[questionId];
+    const counted = previous && !previous.isOutdated ? previous : null;
+    const row = feedbackCounts.value[questionId] ?? { questionId, openDown: 0, openUp: 0 };
+    let { openDown, openUp } = row;
+    if (counted) {
+        if (counted.isPositive) openUp -= 1;
+        else openDown -= 1;
+    }
+    if (value && !value.isOutdated) {
+        if (value.isPositive) openUp += 1;
+        else openDown += 1;
+    }
+    feedbackCounts.value[questionId] = {
+        questionId,
+        openDown: Math.max(0, openDown),
+        openUp: Math.max(0, openUp),
+    };
+    setFeedback(questionId, value);
+};
+//#endregion
+
 //#region export json
 const exportingJson = ref(false);
 const onExportJson = async () => {
@@ -327,6 +381,11 @@ const toSearchableText = (html: string | undefined | null) =>
         .trim()
         .toLowerCase();
 
+const onToggleNeedFix = () => {
+    needFixOnly.value = !needFixOnly.value;
+    onFilter();
+};
+
 const onFilter = () => {
     let filtered = quiz_questions.value;
     const keyword = toSearchableText(searchValue.value);
@@ -336,7 +395,9 @@ const onFilter = () => {
         const correctType =
             selected_type_option.value === "All" || selected_type_option.value === x.type;
 
-        return matches && correctType;
+        const needsFix = !needFixOnly.value || openDownOf(x.id) > 0;
+
+        return matches && correctType && needsFix;
     });
     questions.value = filtered;
 };
@@ -353,6 +414,8 @@ onMounted(async () => {
     if (quiz.value.id) {
         getRating();
         loadReviewCounts();
+        loadFeedback(quiz_questions.value.map((x) => x.id));
+        loadFeedbackSummary();
     }
 });
 </script>
@@ -510,6 +573,16 @@ onMounted(async () => {
                         {{ option.label }}
                     </a-select-option>
                 </a-select>
+                <a-button
+                    v-if="permission.canEdit && (needFixOnly || needFixCount > 0)"
+                    class="me-3 need-fix-filter"
+                    :class="{ 'is-active': needFixOnly }"
+                    :aria-pressed="needFixOnly"
+                    @click="onToggleNeedFix"
+                >
+                    <i class="bx bx-dislike"></i>
+                    {{ t("question_feedback.need_fix_filter") }} ({{ needFixCount }})
+                </a-button>
 
                 <div style="width: 300px; padding: 0">
                     <Input
@@ -552,6 +625,25 @@ onMounted(async () => {
                             />
                         </div>
                         <QuestionMediaView :media="question.media" @reload="reloadQuestionMedia" />
+                        <div class="question-item-feedback">
+                            <QuestionFeedback
+                                :question-id="question.id"
+                                :feedback="feedbackById[question.id] ?? null"
+                                @change="(value) => onFeedbackChange(question.id, value)"
+                            />
+                            <span
+                                v-if="permission.canEdit && openDownOf(question.id) > 0"
+                                class="need-fix-badge"
+                            >
+                                {{
+                                    t(
+                                        "question_feedback.open_down",
+                                        { count: openDownOf(question.id) },
+                                        openDownOf(question.id),
+                                    )
+                                }}
+                            </span>
+                        </div>
                         <div
                             class="question-item-answer"
                             :id="`question-item-answer-${index}`"
@@ -981,6 +1073,34 @@ onMounted(async () => {
 
 .question-item-content {
     flex: 1;
+    min-width: 0;
+}
+
+.question-item-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.need-fix-badge {
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c-danger-text);
+    background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
+    border-radius: 999px;
+}
+
+.need-fix-filter i {
+    margin-right: 6px;
+}
+
+.need-fix-filter.is-active {
+    color: var(--c-danger-text);
+    border-color: var(--c-danger);
+    background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
 }
 
 .question-item-toogle-btn {

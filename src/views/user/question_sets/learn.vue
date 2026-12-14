@@ -21,6 +21,8 @@ import QuestionMediaView from "@/shared/components/Media/QuestionMediaView.vue";
 import RichContent from "@/shared/components/Common/RichContent.vue";
 import UserAvatar from "@/shared/components/Common/UserAvatar.vue";
 import FlashcardAnswerCard from "@/shared/components/Flashcard/FlashcardAnswerCard.vue";
+import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
+import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
 import FlashcardAutoplayToggle from "@/shared/components/Flashcard/FlashcardAutoplayToggle.vue";
 import { useFlashcardAutoplay } from "@/shared/composables/useFlashcardAutoplay";
 import dayjs from "dayjs";
@@ -52,6 +54,8 @@ const quiz = ref<LearnQuizModel>({
     questions: [],
 });
 
+const { byId: feedbackById, load: loadFeedback, set: setFeedback } = useQuestionFeedback();
+
 const questionSetId = ref(route.params.id);
 const loading = ref(false);
 const isAllowed = ref(true);
@@ -77,6 +81,9 @@ const getQuizData = async () => {
 
         quiz.value.title = detail_result.data.data.name;
         quiz.value.description = detail_result.data.data.description;
+
+        // đánh giá chất lượng: nạp một lần cho cả lượt học (không chặn việc học)
+        void loadFeedback(quiz.value.questions.map((q: ResponseQuestion) => q.id));
 
         currentSession.value = [...quiz.value.questions];
         currentQuestion.value = currentSession.value[0];
@@ -1106,7 +1113,15 @@ onMounted(async () => {
                         >
                             {{ $t("learn_QS.buttons.dont_know") }}
                         </div>
-                        <div class="d-flex">
+                        <div class="d-flex align-items-center learn-question-actions">
+                            <QuestionFeedback
+                                v-if="currentQuestionIsSubmitted && currentQuestion.id"
+                                :key="`feedback-${questionTurn}`"
+                                class="me-3"
+                                :question-id="currentQuestion.id"
+                                :feedback="feedbackById[currentQuestion.id] ?? null"
+                                @change="(value) => setFeedback(currentQuestion.id, value)"
+                            />
                             <div
                                 :class="[
                                     'main-color-btn-ghost me-3',
@@ -1825,6 +1840,10 @@ onMounted(async () => {
 .learn-question-footer {
     padding: 0px;
     margin-top: 16px;
+}
+.learn-question-actions {
+    flex-wrap: wrap;
+    row-gap: 8px;
 }
 .main-color-btn-ghost {
     height: 40px;

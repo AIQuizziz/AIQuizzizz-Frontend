@@ -1499,6 +1499,7 @@
         "COMMON_GONE": "Tài nguyên không còn tồn tại",
         "COMMON_BAD_REQUEST": "Yêu cầu không hợp lệ",
         "COMMON_CONFLICT": "Xung đột dữ liệu",
+        "QUESTION_FEEDBACK_NOT_ALLOWED": "Bạn không thể đánh giá câu này",
         "COMMON_TIMEOUT_ERROR": "Yêu cầu đã hết thời gian",
         "COMMON_UNAUTHORIZED": "Người dùng chưa được xác thực",
         "COMMON_INVALID_MODEL": "Dữ liệu model không hợp lệ",
@@ -1912,5 +1913,23 @@
     "folder_picker": {
         "open_children": "Mở thư mục con",
         "view_only": "Bạn chỉ có quyền xem thư mục này"
+    },
+    "question_feedback": {
+        "good": "Câu tốt",
+        "bad": "Cần sửa",
+        "reasons": {
+            "wrong_answer": "Sai đáp án",
+            "bad_translation": "Dịch sai / thiếu nghĩa",
+            "ambiguous": "Câu mơ hồ",
+            "typo": "Lỗi chính tả",
+            "other": "Khác"
+        },
+        "note_placeholder": "Ghi chú cho lần sửa (không bắt buộc)",
+        "save": "Lưu",
+        "remove": "Bỏ đánh giá",
+        "outdated": "Bạn đã chấm bản trước của câu này",
+        "saved": "Đã lưu đánh giá",
+        "need_fix_filter": "Cần sửa",
+        "open_down": "{count} người thấy cần sửa"
     }
 }

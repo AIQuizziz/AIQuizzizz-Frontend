@@ -20,6 +20,8 @@ import { mergeQuestionMedia } from "@/services/QuestionMediaService";
 import QuestionMediaView from "@/shared/components/Media/QuestionMediaView.vue";
 import RichContent from "@/shared/components/Common/RichContent.vue";
 import FlashcardAnswerCard from "@/shared/components/Flashcard/FlashcardAnswerCard.vue";
+import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
+import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
 import ShuffleQuestionData from "@/services/ShuffleQuestionData";
 
 const route = useRoute();
@@ -65,6 +67,12 @@ const currentQuestion = ref<ResponseQuestion>({} as ResponseQuestion);
 const currentQuestionInstruction = ref("");
 const currentQuestionIsSkipped = ref(false);
 const isSubmitted = ref(false);
+
+const { byId: feedbackById, load: loadFeedback, set: setFeedback } = useQuestionFeedback();
+// chỉ nạp đánh giá sau khi nộp bài (trước đó không hiện nút đánh giá)
+watch(isSubmitted, (submitted) => {
+    if (submitted) void loadFeedback(quiz.value.questions.map((q) => q.id));
+});
 
 /* adjust multiple choice layout */
 const isOptionExceed = computed(() => {
@@ -1505,13 +1513,22 @@ onMounted(async () => {
                             >
                                 {{ $t("learn_QS.buttons.dont_know") }}
                             </div>
-                            <div
-                                v-else
-                                :class="['main-color-btn-ghost me-3']"
-                                @click="toggleExplainModal"
-                            >
-                                <i class="bx bx-bulb me-2"></i>
-                                {{ $t("learn_QS.buttons.explaination") }}
+                            <div v-else class="d-flex align-items-center">
+                                <QuestionFeedback
+                                    v-if="currentQuestion.id"
+                                    :key="`feedback-${currentQuestion.id}`"
+                                    class="me-2"
+                                    :question-id="currentQuestion.id"
+                                    :feedback="feedbackById[currentQuestion.id] ?? null"
+                                    @change="(value) => setFeedback(currentQuestion.id, value)"
+                                />
+                                <div
+                                    :class="['main-color-btn-ghost me-3']"
+                                    @click="toggleExplainModal"
+                                >
+                                    <i class="bx bx-bulb me-2"></i>
+                                    {{ $t("learn_QS.buttons.explaination") }}
+                                </div>
                             </div>
                             <div class="d-flex">
                                 <a-button

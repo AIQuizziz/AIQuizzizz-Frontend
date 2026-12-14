@@ -1499,6 +1499,7 @@
         "COMMON_GONE": "Resource no longer available",
         "COMMON_BAD_REQUEST": "Bad request",
         "COMMON_CONFLICT": "Conflict detected",
+        "QUESTION_FEEDBACK_NOT_ALLOWED": "You can't rate this question",
         "COMMON_TIMEOUT_ERROR": "Request timed out",
         "COMMON_UNAUTHORIZED": "User not authenticated",
         "COMMON_INVALID_MODEL": "Invalid model data",
@@ -1912,5 +1913,23 @@
     "folder_picker": {
         "open_children": "Open subfolders",
         "view_only": "You can only view this folder"
+    },
+    "question_feedback": {
+        "good": "Good question",
+        "bad": "Needs fixing",
+        "reasons": {
+            "wrong_answer": "Wrong answer",
+            "bad_translation": "Wrong / missing translation",
+            "ambiguous": "Ambiguous question",
+            "typo": "Typo",
+            "other": "Other"
+        },
+        "note_placeholder": "Note for the fix (optional)",
+        "save": "Save",
+        "remove": "Remove rating",
+        "outdated": "You rated an earlier version of this question",
+        "saved": "Rating saved",
+        "need_fix_filter": "Needs fixing",
+        "open_down": "{count} person thinks it needs fixing | {count} people think it needs fixing"
     }
 }
