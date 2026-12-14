@@ -1912,5 +1912,24 @@
     "folder_picker": {
         "open_children": "Open subfolders",
         "view_only": "You can only view this folder"
+    },
+    "question_feedback": {
+        "good": "Good question",
+        "bad": "Needs fixing",
+        "reasons": {
+            "wrong_answer": "Wrong answer",
+            "bad_translation": "Wrong / missing translation",
+            "ambiguous": "Ambiguous question",
+            "typo": "Typo",
+            "other": "Other"
+        },
+        "note_placeholder": "Note for the fix (optional)",
+        "save": "Save",
+        "remove": "Remove rating",
+        "outdated": "You rated an earlier version of this question",
+        "saved": "Rating saved",
+        "error": "Could not save the rating",
+        "need_fix_filter": "Needs fixing",
+        "open_down": "{count} people think it needs fixing"
     }
 }
