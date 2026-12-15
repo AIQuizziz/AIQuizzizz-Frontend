@@ -150,4 +150,20 @@ describe("ReviewLimitModal", () => {
         expect(wrapper!.emitted("saved")).toBeUndefined();
         expect(wrapper!.find("input.num").exists()).toBe(true);
     });
+
+    it("đọc hạn mức thất bại thì đóng modal, không để form trống để lưu", async () => {
+        getLimit.mockRejectedValue(new Error("500"));
+        render();
+        await open();
+        expect(wrapper!.find("input.num").exists()).toBe(false);
+        expect(updateLimit).not.toHaveBeenCalled();
+    });
+
+    it("đọc hạn mức trả success=false thì cũng đóng modal", async () => {
+        getLimit.mockResolvedValue({ data: { success: false, data: null } } as never);
+        render();
+        await open();
+        expect(wrapper!.find("input.num").exists()).toBe(false);
+        expect(updateLimit).not.toHaveBeenCalled();
+    });
 });

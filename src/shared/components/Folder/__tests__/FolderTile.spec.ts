@@ -41,6 +41,14 @@ describe("FolderTile", () => {
         expect(wrapper.emitted("review")).toBeUndefined();
     });
 
+    it("chưa có số đếm: vẫn có nút Hạn mức, không có nút Ôn tập", async () => {
+        const wrapper = render(null);
+        expect(wrapper.find(".folder-tile-review").exists()).toBe(true);
+        expect(wrapper.find(".folder-tile-review-btn").exists()).toBe(false);
+        await wrapper.find(".folder-tile-limits-btn").trigger("click");
+        expect(wrapper.emitted("limits")).toHaveLength(1);
+    });
+
     it("hiện đường dẫn thư mục cha khi có", () => {
         expect(render(null, "A › B").find(".folder-tile-path").text()).toBe("A › B");
         expect(render(null).find(".folder-tile-path").exists()).toBe(false);

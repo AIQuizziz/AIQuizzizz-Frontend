@@ -38,9 +38,9 @@ const countsTitle = computed(() =>
         <div class="folder-tile-body">
             <div class="folder-tile-name" :title="name">{{ name }}</div>
             <div v-if="path" class="folder-tile-path" :title="path">{{ path }}</div>
-            <div v-if="counts" class="folder-tile-review">
+            <div class="folder-tile-review">
                 <span class="folder-tile-counts" :title="countsTitle">
-                    <ReviewCountBadge :counts="counts" />
+                    <ReviewCountBadge v-if="counts" :counts="counts" />
                 </span>
                 <a-button
                     v-if="canReview"

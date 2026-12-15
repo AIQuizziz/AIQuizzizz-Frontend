@@ -555,6 +555,7 @@ onMounted(async () => {
                         </div>
                         <a-button
                             class="action-limits-btn"
+                            :disabled="!quiz.id"
                             :title="$t('review_limits.open')"
                             :aria-label="$t('review_limits.open')"
                             @click="reviewLimitModalRef?.openModal()"

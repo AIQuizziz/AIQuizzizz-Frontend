@@ -36,11 +36,15 @@ const loadLimit = async () => {
         ApiReview.getSettings(),
     ]);
     if (request !== loadRequest) return;
-    if (limitOutcome.status === "fulfilled" && limitOutcome.value.data.success) {
-        const limit: ReviewLimit = limitOutcome.value.data.data;
-        newCardsPerDay.value = limit.newCardsPerDay;
-        maxReviewsPerDay.value = limit.maxReviewsPerDay;
+    if (limitOutcome.status !== "fulfilled" || !limitOutcome.value.data.success) {
+        // không đọc được hạn mức hiện có thì không để form trống: lưu lúc này sẽ ghi đè hạn mức cũ (lỗi đã báo ở interceptor)
+        loading.value = false;
+        closeModal();
+        return;
     }
+    const limit: ReviewLimit = limitOutcome.value.data.data;
+    newCardsPerDay.value = limit.newCardsPerDay;
+    maxReviewsPerDay.value = limit.maxReviewsPerDay;
     globalSetting.value =
         settingOutcome.status === "fulfilled" && settingOutcome.value.data.success
             ? settingOutcome.value.data.data
