@@ -1,1 +1,0 @@
-import{i as n,N as o}from"./index-BzE2s9WJ.js";function c(){const e=n([]),a=o(()=>e.value.length>0?e.value[e.value.length-1].id:void 0);return{stack:e,currentParentId:a,enter:t=>{e.value=[...e.value,{id:t.folderTestId,name:t.name}]},goTo:t=>{e.value=e.value.slice(0,t+1)},reset:()=>{e.value=[]}}}export{c as u};
