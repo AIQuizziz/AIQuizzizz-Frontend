@@ -1897,6 +1897,18 @@
             "saved": "Đã lưu cài đặt ôn tập"
         }
     },
+    "review_limits": {
+        "title": "Hạn mức ôn tập",
+        "open": "Hạn mức ôn tập",
+        "new_per_day": "Câu mới mỗi ngày",
+        "max_reviews_per_day": "Lượt ôn tối đa mỗi ngày",
+        "placeholder": "Dùng hạn mức chung",
+        "global_hint": "Để trống thì theo hạn mức chung trong cài đặt: {new} câu mới và {reviews} lượt ôn mỗi ngày.",
+        "save": "Lưu",
+        "remove": "Xoá hạn mức",
+        "saved": "Đã lưu hạn mức ôn tập",
+        "removed": "Đã xoá hạn mức ôn tập"
+    },
     "folder_move": {
         "title": "Chuyển thư mục",
         "move_to_root": "Đưa ra thư mục gốc",

@@ -6,6 +6,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Hạn mức ôn tập cho từng bộ và thư mục
+- Hộp "Hạn mức ôn tập" (`ReviewLimitModal`) đặt riêng số câu mới mỗi ngày và số lượt ôn tối đa mỗi ngày cho một thư mục hoặc một bộ câu hỏi. Để trống một ô là không giới hạn riêng mục đó; có dòng nhắc hạn mức chung trong cài đặt; nút "Xoá hạn mức" bỏ cả hai. Lưu xong số đếm mới/đến hạn được tải lại.
+- Mở hộp từ: menu "..." của chi tiết thư mục (mọi người xem được đều thấy, không cần quyền sửa), nút nhỏ trên từng ô thư mục (danh sách thư mục và mục "Thư mục con"), và nút cạnh ô "Ôn tập" ở chi tiết bộ câu hỏi.
+
 ### Added — Đánh giá chất lượng câu hỏi
 - Nút 👍/👎 (`QuestionFeedback`, composable `useQuestionFeedback`) ở 3 màn hình: **Ôn tập** (sau khi lật thẻ hoặc kiểm tra đáp án, nằm trên hàng nút chấm), **Học** (sau khi trả lời, cạnh nút Bình luận), **Thi thử** (chỉ sau khi nộp bài, cạnh nút Giải thích). 👎 mở khung chọn lý do và ghi chú; bấm lại để sửa hoặc bỏ đánh giá. Đánh giá của câu đã được sửa sau khi chấm hiện như chưa chấm.
 - Ôn tập: phím tắt chấm thẻ (Space, Enter, 1–4) không kích hoạt khi đang ở trong khung lý do/ghi chú của đánh giá.

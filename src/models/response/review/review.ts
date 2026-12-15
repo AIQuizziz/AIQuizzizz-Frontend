@@ -54,3 +54,11 @@ export interface ReviewSetting {
     maxReviewsPerDay: number;
     timeZone: string;
 }
+
+/** Hạn mức riêng của thư mục/bộ; null = không đặt (dùng hạn mức chung hoặc của nơi chứa) */
+export interface ReviewLimit {
+    folderId: string | null;
+    questionSetId: string | null;
+    newCardsPerDay: number | null;
+    maxReviewsPerDay: number | null;
+}
