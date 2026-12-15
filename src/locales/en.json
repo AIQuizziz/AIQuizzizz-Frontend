@@ -1857,8 +1857,17 @@
             "show_answer": "Show answer",
             "check": "Check",
             "dont_know": "Don't know",
-            "back": "Go back"
+            "back": "Go back",
+            "bury": "Bury until tomorrow",
+            "suspend": "Suspend"
         },
+        "flags": {
+            "buried": "Buried until tomorrow",
+            "suspended": "Suspended",
+            "undo": "Undo"
+        },
+        "leech_alert": "You have forgotten this card {n} times",
+        "leech_suspended": "and it has been suspended",
         "result": {
             "correct": "Correct!",
             "wrong": "Wrong!",
@@ -1867,7 +1876,7 @@
         "explanation": "Explanation",
         "answer_placeholder": "Enter your answer...",
         "answer_failed": "Could not save your answer. Press again to retry.",
-        "shortcuts_hint": "Space / Enter: continue · 1–4: rate",
+        "shortcuts_hint": "Space / Enter: continue · 1–4: rate · -: bury until tomorrow · @: suspend",
         "done": {
             "title": "Done for today",
             "reviewed": "Cards reviewed: {n}",
@@ -1893,6 +1902,11 @@
             "max_reviews_per_day": "Maximum reviews per day",
             "time_zone": "Time zone",
             "time_zone_hint": "A new review day starts at 4 a.m. in this time zone.",
+            "leech_threshold": "Leech threshold",
+            "leech_threshold_hint": "A card forgotten this many times is marked as a leech (a hard-to-remember card).",
+            "leech_action": "When a card becomes a leech",
+            "leech_action_tag_only": "Only mark it",
+            "leech_action_suspend": "Mark it and suspend it",
             "save": "Save",
             "saved": "Review settings saved"
         }

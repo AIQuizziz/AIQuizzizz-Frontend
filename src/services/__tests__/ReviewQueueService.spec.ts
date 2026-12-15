@@ -78,4 +78,69 @@ describe("ReviewQueue", () => {
         q.next();
         expect(q.remaining).toEqual({ new: 1, learning: 2, review: 1 });
     });
+
+    describe("drop / restore", () => {
+        it("drop thẻ đang hiện: current() null, next() trả thẻ kế tiếp, remaining giảm 1", () => {
+            const q = new ReviewQueue([card("a"), card("b"), card("c")]);
+            expect(q.remaining.review).toBe(3);
+
+            const dropped = q.drop("a");
+
+            expect(dropped?.question.id).toBe("a");
+            expect(q.current()).toBeNull();
+            expect(q.remaining.review).toBe(2);
+            expect(q.next()?.question.id).toBe("b");
+        });
+
+        it("drop thẻ đang chờ: không bao giờ hiện lại và trả bản trong pending", () => {
+            const now = new Date("2026-12-11T05:00:00Z");
+            const q = new ReviewQueue([card("a"), card("b"), card("c")], () => now);
+            q.requeue(card("a", "Relearning"), new Date(now.getTime() + 60_000), now);
+            q.next(); // sang b, a chờ
+
+            const dropped = q.drop("a");
+
+            expect(dropped?.state).toBe("Relearning");
+            expect([q.current()!.question.id, ...ids(q, 10)]).toEqual(["b", "c"]);
+        });
+
+        it("drop thẻ còn trong items", () => {
+            const q = new ReviewQueue([card("a"), card("b"), card("c")]);
+
+            expect(q.drop("b")?.question.id).toBe("b");
+
+            expect(q.current()?.question.id).toBe("a");
+            expect(ids(q, 10)).toEqual(["c"]);
+        });
+
+        it("restore sau drop: thẻ là thẻ kế tiếp được next() trả", () => {
+            const q = new ReviewQueue([card("a"), card("b"), card("c")]);
+            const dropped = q.drop("a")!;
+            q.next(); // đang xem b
+
+            q.restore(dropped);
+
+            expect(q.remaining.review).toBe(3);
+            expect(ids(q, 10)).toEqual(["a", "c"]);
+        });
+
+        it("restore bỏ bản trùng đang có trong hàng đợi", () => {
+            const q = new ReviewQueue([card("a"), card("b"), card("c")]);
+
+            q.restore(card("c", "New"));
+
+            expect(q.remaining).toEqual({ new: 1, learning: 0, review: 2 });
+            expect(ids(q, 10)).toEqual(["c", "b"]);
+        });
+
+        it("drop id không có: null, hàng đợi không đổi", () => {
+            const q = new ReviewQueue([card("a"), card("b")]);
+
+            expect(q.drop("zzz")).toBeNull();
+
+            expect(q.current()?.question.id).toBe("a");
+            expect(q.remaining.review).toBe(2);
+            expect(ids(q, 10)).toEqual(["b"]);
+        });
+    });
 });

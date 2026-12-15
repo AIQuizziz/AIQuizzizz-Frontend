@@ -1,6 +1,7 @@
 import Api from "@/api/Api";
 import type {
     ReviewAnswerBody,
+    ReviewFlagBody,
     ReviewLimitBody,
     ReviewLimitTarget,
     ReviewScope,
@@ -14,6 +15,7 @@ const END_POINTS = {
     DUE: "Review/Due",
     SETTINGS: "Review/Settings",
     LIMITS: "Review/Limits",
+    FLAGS: "Review/Flags",
 };
 
 class ApiReview {
@@ -39,6 +41,16 @@ class ApiReview {
 
     updateSettings = async (body: ReviewSettingBody) => {
         return await Api.put(END_POINTS.SETTINGS, body);
+    };
+
+    /** Cờ hoãn / tạm ngưng / leech đang hiệu lực của các câu trong một bộ */
+    getFlags = async (questionSetId: string) => {
+        return await Api.get(END_POINTS.FLAGS, { params: { questionSetId } });
+    };
+
+    /** Trả về cờ sau thao tác của các câu đó (câu vắng mặt = không còn cờ) */
+    updateFlags = async (body: ReviewFlagBody) => {
+        return await Api.put(END_POINTS.FLAGS, body);
     };
 
     /** Hạn mức riêng của một thư mục hoặc một bộ (đúng một trong hai id) */

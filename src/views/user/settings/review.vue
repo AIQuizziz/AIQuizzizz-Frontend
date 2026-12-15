@@ -9,6 +9,8 @@ const { t } = useI18n();
 
 const MIN = 0;
 const MAX = 9999;
+const LEECH_MIN = 1;
+const LEECH_MAX = 99;
 
 const loading = ref(false);
 const saving = ref(false);
@@ -16,7 +18,14 @@ const form = ref<ReviewSetting>({
     newCardsPerDay: 20,
     maxReviewsPerDay: 200,
     timeZone: "Asia/Ho_Chi_Minh",
+    leechThreshold: 8,
+    leechAction: "TagOnly",
 });
+
+const leechActionOptions = computed(() => [
+    { label: t("review.settings.leech_action_tag_only"), value: "TagOnly" },
+    { label: t("review.settings.leech_action_suspend"), value: "Suspend" },
+]);
 
 // Intl.supportedValuesOf chưa có trong lib TS của dự án: gọi qua kiểu mở rộng
 const supportedTimeZones = (): string[] =>
@@ -49,6 +58,8 @@ const save = async () => {
             newCardsPerDay: Number(form.value.newCardsPerDay),
             maxReviewsPerDay: Number(form.value.maxReviewsPerDay),
             timeZone: form.value.timeZone,
+            leechThreshold: Number(form.value.leechThreshold),
+            leechAction: form.value.leechAction,
         });
         if (result.data.success) {
             form.value = result.data.data;
@@ -92,6 +103,21 @@ onMounted(load);
                 :extra="$t('review.settings.time_zone_hint')"
             >
                 <a-select v-model:value="form.timeZone" show-search :options="timeZoneOptions" />
+            </a-form-item>
+            <a-form-item
+                :label="$t('review.settings.leech_threshold')"
+                :extra="$t('review.settings.leech_threshold_hint')"
+            >
+                <a-input-number
+                    v-model:value="form.leechThreshold"
+                    :min="LEECH_MIN"
+                    :max="LEECH_MAX"
+                    :precision="0"
+                    class="w-100"
+                />
+            </a-form-item>
+            <a-form-item :label="$t('review.settings.leech_action')">
+                <a-select v-model:value="form.leechAction" :options="leechActionOptions" />
             </a-form-item>
             <a-button type="primary" html-type="submit" class="main-color-btn" :loading="saving">
                 {{ $t("review.settings.save") }}

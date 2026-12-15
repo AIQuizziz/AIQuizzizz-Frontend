@@ -1857,8 +1857,17 @@
             "show_answer": "Hiện đáp án",
             "check": "Kiểm tra",
             "dont_know": "Không biết",
-            "back": "Về trang trước"
+            "back": "Về trang trước",
+            "bury": "Hoãn đến mai",
+            "suspend": "Tạm ngưng"
         },
+        "flags": {
+            "buried": "Đã hoãn đến mai",
+            "suspended": "Đã tạm ngưng",
+            "undo": "Hoàn tác"
+        },
+        "leech_alert": "Thẻ này bạn đã quên {n} lần",
+        "leech_suspended": "và đã được tạm ngưng",
         "result": {
             "correct": "Chính xác!",
             "wrong": "Sai!",
@@ -1867,7 +1876,7 @@
         "explanation": "Giải thích",
         "answer_placeholder": "Nhập đáp án...",
         "answer_failed": "Chưa lưu được câu trả lời. Bấm lại để thử lại.",
-        "shortcuts_hint": "Space / Enter: tiếp tục · 1–4: chấm",
+        "shortcuts_hint": "Space / Enter: tiếp tục · 1–4: chấm · -: hoãn đến mai · @: tạm ngưng",
         "done": {
             "title": "Xong phần hôm nay",
             "reviewed": "Số thẻ đã ôn: {n}",
@@ -1893,6 +1902,11 @@
             "max_reviews_per_day": "Lượt ôn tối đa mỗi ngày",
             "time_zone": "Múi giờ",
             "time_zone_hint": "Ngày ôn mới bắt đầu lúc 4 giờ sáng theo múi giờ này.",
+            "leech_threshold": "Ngưỡng leech",
+            "leech_threshold_hint": "Thẻ bị quên đủ số lần này thì được đánh dấu là leech (thẻ khó nhớ).",
+            "leech_action": "Khi thành leech",
+            "leech_action_tag_only": "Chỉ đánh dấu",
+            "leech_action_suspend": "Đánh dấu + tạm ngưng",
             "save": "Lưu",
             "saved": "Đã lưu cài đặt ôn tập"
         }
