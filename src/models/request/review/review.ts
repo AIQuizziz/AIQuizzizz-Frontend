@@ -14,3 +14,14 @@ export interface ReviewSettingBody {
     maxReviewsPerDay: number;
     timeZone: string;
 }
+
+/** Đúng một trong hai id */
+export interface ReviewLimitTarget {
+    folderId?: string;
+    questionSetId?: string;
+}
+
+export interface ReviewLimitBody extends ReviewLimitTarget {
+    newCardsPerDay: number | null;
+    maxReviewsPerDay: number | null;
+}

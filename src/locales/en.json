@@ -1897,6 +1897,18 @@
             "saved": "Review settings saved"
         }
     },
+    "review_limits": {
+        "title": "Review limits",
+        "open": "Review limits",
+        "new_per_day": "New cards per day",
+        "max_reviews_per_day": "Maximum reviews per day",
+        "placeholder": "Use the general limit",
+        "global_hint": "Leave a field empty to follow the general limit in settings: {new} new cards and {reviews} reviews per day.",
+        "save": "Save",
+        "remove": "Remove limits",
+        "saved": "Review limits saved",
+        "removed": "Review limits removed"
+    },
     "folder_move": {
         "title": "Move folder",
         "move_to_root": "Move to top level",

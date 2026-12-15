@@ -1,6 +1,8 @@
 import Api from "@/api/Api";
 import type {
     ReviewAnswerBody,
+    ReviewLimitBody,
+    ReviewLimitTarget,
     ReviewScope,
     ReviewSettingBody,
 } from "@/models/request/review/review";
@@ -11,6 +13,7 @@ const END_POINTS = {
     COUNTS: "Review/Counts",
     DUE: "Review/Due",
     SETTINGS: "Review/Settings",
+    LIMITS: "Review/Limits",
 };
 
 class ApiReview {
@@ -36,6 +39,16 @@ class ApiReview {
 
     updateSettings = async (body: ReviewSettingBody) => {
         return await Api.put(END_POINTS.SETTINGS, body);
+    };
+
+    /** Hạn mức riêng của một thư mục hoặc một bộ (đúng một trong hai id) */
+    getLimit = async (target: ReviewLimitTarget) => {
+        return await Api.get(END_POINTS.LIMITS, { params: target });
+    };
+
+    /** Cả hai giá trị null = xoá hạn mức riêng */
+    updateLimit = async (body: ReviewLimitBody) => {
+        return await Api.put(END_POINTS.LIMITS, body);
     };
 }
 

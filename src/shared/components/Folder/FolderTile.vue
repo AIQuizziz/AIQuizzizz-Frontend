@@ -12,7 +12,7 @@ const props = defineProps<{
     path?: string;
     counts?: ReviewCountItem | null;
 }>();
-const emit = defineEmits<{ open: []; review: [] }>();
+const emit = defineEmits<{ open: []; review: []; limits: [] }>();
 const { t } = useI18n();
 
 const canReview = computed(() => !!props.counts && props.counts.new + props.counts.due > 0);
@@ -50,6 +50,17 @@ const countsTitle = computed(() =>
                     @keydown.enter.stop
                 >
                     {{ $t("review.start") }}
+                </a-button>
+                <a-button
+                    size="small"
+                    type="text"
+                    class="folder-tile-limits-btn"
+                    :title="$t('review_limits.open')"
+                    :aria-label="$t('review_limits.open')"
+                    @click.stop="emit('limits')"
+                    @keydown.enter.stop
+                >
+                    <i class="bx bx-slider-alt" aria-hidden="true"></i>
                 </a-button>
             </div>
         </div>
@@ -151,5 +162,13 @@ const countsTitle = computed(() =>
     flex: none;
     color: var(--main-color);
     border-color: var(--main-color);
+}
+.folder-tile-limits-btn {
+    flex: none;
+    margin-left: auto;
+    color: var(--c-text-muted);
+}
+.folder-tile-limits-btn:hover {
+    color: var(--main-color);
 }
 </style>

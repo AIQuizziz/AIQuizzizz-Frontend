@@ -21,6 +21,7 @@ import FlashcardBack from "@/shared/components/Flashcard/FlashcardBack.vue";
 import Validator from "@/services/Validator";
 import ApiReview from "@/api/ApiReview";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
+import ReviewLimitModal from "@/shared/components/Review/ReviewLimitModal.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
 import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
@@ -193,6 +194,8 @@ const loadReviewCounts = async () => {
         review_counts.value = null;
     }
 };
+
+const reviewLimitModalRef = ref<InstanceType<typeof ReviewLimitModal> | null>(null);
 
 const onRedirectToReview = () => {
     router.push({ name: "User_Review", query: { scope: "Set", id: quiz.value.id } });
@@ -550,6 +553,14 @@ onMounted(async () => {
                             </span>
                             <i class="bx bx-revision"></i>
                         </div>
+                        <a-button
+                            class="action-limits-btn"
+                            :title="$t('review_limits.open')"
+                            :aria-label="$t('review_limits.open')"
+                            @click="reviewLimitModalRef?.openModal()"
+                        >
+                            <i class="bx bx-slider-alt" aria-hidden="true"></i>
+                        </a-button>
                     </div>
                 </div>
             </div>
@@ -783,6 +794,13 @@ onMounted(async () => {
         </template>
     </a-modal>
     <ShareToFolder ref="shareToFolderModalRef" @add-to-folder="onAddToFolder" />
+
+    <ReviewLimitModal
+        ref="reviewLimitModalRef"
+        :question-set-id="quiz.id"
+        :title="quiz.name"
+        @saved="loadReviewCounts"
+    />
 </template>
 
 <style scoped>
@@ -999,6 +1017,23 @@ onMounted(async () => {
     color: var(--c-primary-text);
     background-color: color-mix(in srgb, var(--main-color) 14%, var(--c-surface));
     border-radius: var(--ui-r-sm);
+}
+
+/* nút hạn mức ôn tập: ô vuông nhỏ cạnh ô Ôn tập, cùng chiều cao với các ô hành động */
+.action-limits-btn {
+    align-self: stretch;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-color: var(--content-item-border-color);
+    border-radius: var(--ui-r-md);
+    background-color: var(--c-surface-subtle);
+    font-size: 20px;
+    color: var(--c-primary-text);
+}
+.action-limits-btn:hover {
+    border-color: var(--main-color);
 }
 
 .action-item:hover {

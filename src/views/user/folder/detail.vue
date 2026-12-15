@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import ApiFolder from "@/api/ApiFolder";
 
-import { ref, onMounted, reactive, computed, onUpdated, h, watch } from "vue";
+import { ref, onMounted, reactive, computed, onUpdated, h, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import Validator from "@/services/Validator";
 import ApiReview from "@/api/ApiReview";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
 import FolderTile from "@/shared/components/Folder/FolderTile.vue";
+import ReviewLimitModal from "@/shared/components/Review/ReviewLimitModal.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 import { fetchFolderReviewCounts } from "@/services/ReviewCountService";
 
@@ -334,8 +335,18 @@ const onFolderMoved = async () => {
 };
 //#endregion
 
+// một hộp hạn mức cho thư mục này và các thư mục con: đặt đích rồi mở sau khi props đã cập nhật
+const limitModalRef = ref<InstanceType<typeof ReviewLimitModal> | null>(null);
+const limitTarget = ref<{ id: string; name: string }>({ id: "", name: "" });
+const onOpenLimits = async (id: string, name: string) => {
+    limitTarget.value = { id, name };
+    await nextTick();
+    limitModalRef.value?.openModal();
+};
+
 const onMenuClick = ({ key }: { key: string | number }) => {
-    if (key === "rename") openUpdateModal();
+    if (key === "review_limits") onOpenLimits(folderId.value, folderData.value.name);
+    else if (key === "rename") openUpdateModal();
     else if (key === "move") moveFolderModalRef.value?.openModal();
     else if (key === "delete") onOpenConfirmDelete();
 };
@@ -480,7 +491,7 @@ onMounted(async () => {
                     <i class="me-2 bx bx-plus"></i>
                     {{ $t("folder_detail.buttons.add_question_set") }}
                 </a-button>
-                <a-dropdown v-if="canEdit" :trigger="['click']" placement="bottomRight">
+                <a-dropdown :trigger="['click']" placement="bottomRight">
                     <a-button
                         class="ms-3 folder-more-btn"
                         size="large"
@@ -490,7 +501,11 @@ onMounted(async () => {
                     </a-button>
                     <template #overlay>
                         <a-menu @click="onMenuClick">
-                            <a-menu-item key="rename">
+                            <a-menu-item key="review_limits">
+                                <i class="me-2 bx bx-slider-alt"></i>
+                                {{ $t("review_limits.open") }}
+                            </a-menu-item>
+                            <a-menu-item v-if="canEdit" key="rename">
                                 <i class="me-2 bx bx-edit"></i>
                                 {{ $t("folder_detail.menu.rename") }}
                             </a-menu-item>
@@ -528,6 +543,7 @@ onMounted(async () => {
                         :counts="review_counts[folder.folderTestId]"
                         @open="onRedirectToSubFolder(folder.folderTestId)"
                         @review="onRedirectToReview(folder.folderTestId)"
+                        @limits="onOpenLimits(folder.folderTestId, folder.name)"
                     />
                 </div>
                 <div v-else-if="!loading" class="subfolder-empty">
@@ -721,6 +737,13 @@ onMounted(async () => {
     </a-modal>
 
     <MoveFolderModal ref="moveFolderModalRef" :folder-id="folderId" @moved="onFolderMoved" />
+
+    <ReviewLimitModal
+        ref="limitModalRef"
+        :folder-id="limitTarget.id"
+        :title="limitTarget.name"
+        @saved="loadReviewCounts"
+    />
 
     <ChooseQuestionSetModal
         ref="questionSetModalRef"

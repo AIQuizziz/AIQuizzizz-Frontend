@@ -5,7 +5,7 @@ import type FolderPageParams from "@/models/request/folder/folderPageParams";
 import type { Folder } from "@/models/response/folder/folder";
 import { formatFolderPath } from "@/services/FolderTreeService";
 
-import { ref, onMounted, reactive, computed, onUpdated, watch } from "vue";
+import { ref, onMounted, reactive, computed, onUpdated, watch, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { useAuthStore } from "@/stores/AuthStore";
 import { useRoute, useRouter } from "vue-router";
@@ -13,6 +13,7 @@ import { useRoute, useRouter } from "vue-router";
 import Input from "@/shared/components/Common/Input.vue";
 import ApiReview from "@/api/ApiReview";
 import FolderTile from "@/shared/components/Folder/FolderTile.vue";
+import ReviewLimitModal from "@/shared/components/Review/ReviewLimitModal.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 import { message } from "ant-design-vue";
 
@@ -72,6 +73,15 @@ const parentPathOf = (folder: Folder): string =>
 
 const onRedirectToReview = (folderId: string) => {
     router.push({ name: "User_Review", query: { scope: "Folder", id: folderId } });
+};
+
+// một hộp hạn mức dùng chung cho mọi ô: đặt đích rồi mở sau khi props đã cập nhật
+const limitModalRef = ref<InstanceType<typeof ReviewLimitModal> | null>(null);
+const limitTarget = ref<{ id: string; name: string }>({ id: "", name: "" });
+const onOpenLimits = async (folder: Folder) => {
+    limitTarget.value = { id: folder.folderTestId, name: folder.name };
+    await nextTick();
+    limitModalRef.value?.openModal();
 };
 
 const getData = async () => {
@@ -288,6 +298,7 @@ onMounted(async () => {
                             :counts="review_counts[folder.folderTestId]"
                             @open="onRedirectToFolderDetail(folder.folderTestId)"
                             @review="onRedirectToReview(folder.folderTestId)"
+                            @limits="onOpenLimits(folder)"
                         />
                     </template>
                     <template v-else>
@@ -367,6 +378,13 @@ onMounted(async () => {
             </a-button>
         </template>
     </a-modal>
+
+    <ReviewLimitModal
+        ref="limitModalRef"
+        :folder-id="limitTarget.id"
+        :title="limitTarget.name"
+        @saved="loadReviewCounts"
+    />
 </template>
 <style scoped>
 .title-container {
