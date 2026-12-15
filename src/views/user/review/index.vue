@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, toRaw, watch } from "vue";
+import {
+    computed,
+    h,
+    nextTick,
+    onBeforeUnmount,
+    onMounted,
+    reactive,
+    ref,
+    toRaw,
+    watch,
+} from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
+import { message } from "ant-design-vue";
 
 import ApiReview from "@/api/ApiReview";
 import ApiQuestionSet from "@/api/ApiQuestionSet";
@@ -10,7 +21,7 @@ import QUESTION_TYPE from "@/constants/questionTypes";
 import Validator from "@/services/Validator";
 import { mergeQuestionMedia } from "@/services/QuestionMediaService";
 import { ReviewQueue, newClientReviewId } from "@/services/ReviewQueueService";
-import type { ReviewRating, ReviewScope } from "@/models/request/review/review";
+import type { ReviewFlagAction, ReviewRating, ReviewScope } from "@/models/request/review/review";
 import type { ReviewCard, ReviewCardState, ReviewSession } from "@/models/response/review/review";
 
 import RichContent from "@/shared/components/Common/RichContent.vue";
@@ -185,8 +196,11 @@ const loadSession = async () => {
 // thẻ server đã từ chối chấm (vd: câu bị xoá / thành nháp): không đưa lại vào phiên khi tải thêm
 const rejectedIds = new Set<string>();
 
+// đang tải lại phiên: hoàn tác trong lúc này chỉ đưa thẻ về đầu hàng đợi, để refill hiện nó
+let refilling = false;
 // hết thẻ: tải lại phiên một lần (có thể còn thẻ mới / thẻ ôn ngoài lô vừa tải); vẫn rỗng -> màn hình xong
 const refillQueue = async () => {
+    refilling = true;
     try {
         const data = await fetchSession();
         if (data) {
@@ -194,7 +208,6 @@ const refillQueue = async () => {
             const cards = data.cards.filter((c) => !rejectedIds.has(c.question.id));
             trackCards(cards);
             queue.append(cards);
-            queue.next();
         }
     } catch (error: any) {
         const errorKeys = Object.keys(error?.response?.data?.errors ?? {});
@@ -203,8 +216,114 @@ const refillQueue = async () => {
             return;
         }
         // lỗi khác: coi như hết phần hôm nay
+    } finally {
+        refilling = false;
     }
+    // lấy thẻ kế tiếp (kể cả thẻ vừa được hoàn tác trong lúc tải)
+    if (!queue.current()) queue.next();
     showCurrent();
+};
+//#endregion
+
+//#region leech
+const notifyLeech = (state: ReviewCardState) => {
+    if (state.leechAlert != null) {
+        const text = t("review.leech_alert", { n: state.leechAlert });
+        message.warning(state.suspended ? `${text} ${t("review.leech_suspended")}` : text, 5);
+    } else if (state.suspended) {
+        message.warning(t("review.flags.suspended"), 5);
+    }
+};
+//#endregion
+
+//#region hoãn / tạm ngưng
+type CardFlagAction = Extract<ReviewFlagAction, "Bury" | "Suspend">;
+const UNDO_ACTION: Record<CardFlagAction, ReviewFlagAction> = {
+    Bury: "Unbury",
+    Suspend: "Unsuspend",
+};
+const FLAG_DONE_KEY: Record<CardFlagAction, string> = {
+    Bury: "review.flags.buried",
+    Suspend: "review.flags.suspended",
+};
+const UNDO_TOAST_SECONDS = 6;
+
+const flagging = ref(false);
+
+// đi tiếp sau khi thẻ hiện tại bị bỏ khỏi hàng đợi
+const advance = async () => {
+    if (queue.next()) showCurrent();
+    else await refillQueue();
+};
+
+// hoàn tác: gọi thao tác ngược, thành công thì đưa thẻ lên đầu hàng đợi
+const undoFlag = async (action: CardFlagAction, card: ReviewCard, toastKey: string) => {
+    try {
+        const result = await ApiReview.updateFlags({
+            questionIds: [card.question.id],
+            action: UNDO_ACTION[action],
+        });
+        if (!result?.data?.success) return;
+        message.destroy(toastKey);
+        queue.restore(card);
+        if (refilling) return; // refillQueue sẽ lấy thẻ vừa khôi phục từ đầu hàng đợi
+        if (queue.current()) syncQueue();
+        else if (queue.next()) showCurrent(); // đang ở màn hình "xong": thẻ vừa hoàn tác hiện lại
+    } catch {
+        // lỗi đã được thông báo ở interceptor; thông báo giữ nguyên để bấm lại
+    }
+};
+
+const showFlagToast = (action: CardFlagAction, card: ReviewCard) => {
+    const key = `review-flag-${card.question.id}`;
+    message.success({
+        key,
+        duration: UNDO_TOAST_SECONDS,
+        content: () =>
+            h("span", [
+                t(FLAG_DONE_KEY[action]),
+                " · ",
+                h(
+                    "a",
+                    {
+                        style: {
+                            color: "var(--c-primary-text)",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                        },
+                        role: "button",
+                        tabindex: 0,
+                        onClick: () => undoFlag(action, card, key),
+                        onKeydown: (event: KeyboardEvent) => {
+                            if (event.key !== "Enter" && event.key !== " ") return;
+                            event.preventDefault();
+                            event.stopPropagation();
+                            undoFlag(action, card, key);
+                        },
+                    },
+                    t("review.flags.undo"),
+                ),
+            ]),
+    });
+};
+
+const onFlag = async (action: CardFlagAction) => {
+    const card = current.value;
+    if (!card || flagging.value || answering.value) return;
+    // nút vừa bấm bỏ focus để Space/Enter sau đó thuộc về phím tắt của trang
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    flagging.value = true;
+    try {
+        const result = await ApiReview.updateFlags({ questionIds: [card.question.id], action });
+        if (!result?.data?.success) return;
+        const dropped = queue.drop(card.question.id) ?? toRaw(card);
+        showFlagToast(action, dropped);
+        await advance();
+    } catch {
+        // lỗi đã được thông báo ở interceptor: giữ nguyên thẻ
+    } finally {
+        flagging.value = false;
+    }
 };
 //#endregion
 
@@ -231,7 +350,7 @@ const onDontKnow = () => {
 
 const onRate = async (rating: ReviewRating) => {
     const card = current.value;
-    if (!card || answering.value || !ratingMode.value) return;
+    if (!card || answering.value || flagging.value || !ratingMode.value) return;
     if (!ratingsForMode(ratingMode.value).includes(rating)) return;
 
     answering.value = true;
@@ -252,9 +371,14 @@ const onRate = async (rating: ReviewRating) => {
         stats.reviewed++;
         if (rating === 1) stats.again++;
 
+        notifyLeech(state);
+
         const due = new Date(state.due);
         const isLearning = state.state === "Learning" || state.state === "Relearning";
-        if (isLearning && session.value && due < new Date(session.value.dayEndUtc)) {
+        if (state.suspended) {
+            // thẻ vừa bị tạm ngưng (leech): không để nó quay lại sau khi học lại
+            queue.drop(card.question.id);
+        } else if (isLearning && session.value && due < new Date(session.value.dayEndUtc)) {
             queue.requeue(
                 { ...toRaw(card), state: state.state, due: state.due, preview: state.preview },
                 due,
@@ -343,6 +467,16 @@ const onKeydown = (event: KeyboardEvent) => {
     if (event.key === " " || event.code === "Space") {
         event.preventDefault();
         onPrimaryAction();
+        return;
+    }
+    if (event.key === "-") {
+        event.preventDefault();
+        onFlag("Bury");
+        return;
+    }
+    if (event.key === "@") {
+        event.preventDefault();
+        onFlag("Suspend");
         return;
     }
     if (["1", "2", "3", "4"].includes(event.key) && ratingMode.value) {
@@ -478,20 +612,40 @@ onBeforeUnmount(() => {
                         {{ $t("review.answer_failed") }}
                     </div>
 
-                    <QuestionFeedback
-                        v-if="ratingMode"
-                        :key="`feedback-${showing.key}`"
-                        class="review-feedback"
-                        :question-id="current.question.id"
-                        :feedback="feedbackById[current.question.id] ?? null"
-                        @change="(value) => setFeedback(current!.question.id, value)"
-                    />
+                    <div class="review-tools">
+                        <QuestionFeedback
+                            v-if="ratingMode"
+                            :key="`feedback-${showing.key}`"
+                            class="review-feedback"
+                            :question-id="current.question.id"
+                            :feedback="feedbackById[current.question.id] ?? null"
+                            @change="(value) => setFeedback(current!.question.id, value)"
+                        />
+                        <button
+                            type="button"
+                            class="review-tool-btn"
+                            :disabled="flagging || answering"
+                            @click="onFlag('Bury')"
+                        >
+                            <i class="bx bx-alarm-snooze"></i>
+                            {{ $t("review.buttons.bury") }}
+                        </button>
+                        <button
+                            type="button"
+                            class="review-tool-btn"
+                            :disabled="flagging || answering"
+                            @click="onFlag('Suspend')"
+                        >
+                            <i class="bx bx-block"></i>
+                            {{ $t("review.buttons.suspend") }}
+                        </button>
+                    </div>
 
                     <ReviewRatingBar
                         v-if="ratingMode"
                         :preview="current.preview"
                         :mode="ratingMode"
-                        :disabled="answering"
+                        :disabled="answering || flagging"
                         @rate="onRate"
                     />
                     <a-button
@@ -688,6 +842,38 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 12px;
     margin-top: 20px;
+}
+
+.review-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 12px;
+}
+
+.review-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--content-item-border-color);
+    border-radius: 999px;
+    background-color: var(--c-surface);
+    color: var(--c-text-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.review-tool-btn:hover:not(:disabled) {
+    border-color: var(--main-color);
+    color: var(--c-primary-text);
+}
+
+.review-tool-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .review-actions {

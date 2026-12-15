@@ -25,6 +25,8 @@ import ReviewLimitModal from "@/shared/components/Review/ReviewLimitModal.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
 import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
+import { useReviewFlags } from "@/shared/composables/useReviewFlags";
+import type { ReviewFlagAction } from "@/models/request/review/review";
 import ApiQuestionFeedback from "@/api/ApiQuestionFeedback";
 import type {
     QuestionFeedback as QuestionFeedbackValue,
@@ -331,6 +333,76 @@ const onFeedbackChange = (questionId: string, value: QuestionFeedbackValue | nul
 };
 //#endregion
 
+//#region review flags (tạm ngưng / hoãn / leech của chính người xem)
+type FlagFilter = "suspended" | "leech" | "buried";
+const { byId: flagById, counts: flagCounts, load: loadFlags, apply: applyFlags } = useReviewFlags();
+// chỉ một bộ lọc cờ được bật; kết hợp được với loại câu, tìm kiếm và "Cần sửa"
+const flagFilter = ref<FlagFilter | null>(null);
+// câu đang chờ phản hồi: khoá nút để không gửi hai lần
+const flagBusyIds = ref<Set<string>>(new Set());
+
+const flagFilters = computed(() => [
+    {
+        key: "suspended" as FlagFilter,
+        icon: "bx-pause-circle",
+        label: t("review_flags.filter.suspended"),
+        count: flagCounts.value.suspended,
+    },
+    {
+        key: "leech" as FlagFilter,
+        icon: "bx-bug",
+        label: t("review_flags.filter.leech"),
+        count: flagCounts.value.leech,
+    },
+    {
+        key: "buried" as FlagFilter,
+        icon: "bx-time-five",
+        label: t("review_flags.filter.buried"),
+        count: flagCounts.value.buried,
+    },
+]);
+
+const flagMatches = (questionId: string, key: FlagFilter): boolean => {
+    const flag = flagById.value[questionId];
+    if (!flag) return false;
+    if (key === "suspended") return flag.suspended;
+    if (key === "leech") return flag.isLeech;
+    return flag.buried;
+};
+
+const onToggleFlagFilter = (key: FlagFilter) => {
+    flagFilter.value = flagFilter.value === key ? null : key;
+    onFilter();
+};
+
+const runFlagAction = async (questionIds: string[], action: ReviewFlagAction): Promise<void> => {
+    if (questionIds.length === 0 || questionIds.some((id) => flagBusyIds.value.has(id))) return;
+    flagBusyIds.value = new Set([...flagBusyIds.value, ...questionIds]);
+    try {
+        // lỗi: toast do interceptor của Api hiện, nhãn giữ nguyên
+        const ok = await applyFlags(questionIds, action);
+        // tạm ngưng / gỡ tạm ngưng / gỡ hoãn đổi số thẻ đến hạn của bộ: tải lại huy hiệu số thẻ
+        if (ok && (action === "Suspend" || action === "Unsuspend" || action === "Unbury")) {
+            void loadReviewCounts();
+        }
+    } finally {
+        const next = new Set(flagBusyIds.value);
+        for (const id of questionIds) next.delete(id);
+        flagBusyIds.value = next;
+        // đang lọc theo cờ vừa gỡ thì câu đó rời danh sách
+        if (flagFilter.value && flagCounts.value[flagFilter.value] === 0) flagFilter.value = null;
+        onFilter();
+    }
+};
+
+const onUnburyAll = () => {
+    const ids = Object.values(flagById.value)
+        .filter((flag) => flag.buried)
+        .map((flag) => flag.questionId);
+    return runFlagAction(ids, "Unbury");
+};
+//#endregion
+
 //#region export json
 const exportingJson = ref(false);
 const onExportJson = async () => {
@@ -400,7 +472,9 @@ const onFilter = () => {
 
         const needsFix = !needFixOnly.value || openDownOf(x.id) > 0;
 
-        return matches && correctType && needsFix;
+        const flagged = !flagFilter.value || flagMatches(x.id, flagFilter.value);
+
+        return matches && correctType && needsFix && flagged;
     });
     questions.value = filtered;
 };
@@ -419,6 +493,7 @@ onMounted(async () => {
         loadReviewCounts();
         loadFeedback(quiz_questions.value.map((x) => x.id));
         loadFeedbackSummary();
+        loadFlags(quiz.value.id);
     }
 });
 </script>
@@ -595,6 +670,25 @@ onMounted(async () => {
                     <i class="bx bx-dislike"></i>
                     {{ t("question_feedback.need_fix_filter") }} ({{ needFixCount }})
                 </a-button>
+                <a-button
+                    v-for="filter in flagFilters"
+                    v-show="flagFilter === filter.key || filter.count > 0"
+                    :key="filter.key"
+                    class="me-3 flag-filter"
+                    :class="[
+                        `flag-filter-${filter.key}`,
+                        { 'is-active': flagFilter === filter.key },
+                    ]"
+                    :aria-pressed="flagFilter === filter.key"
+                    @click="onToggleFlagFilter(filter.key)"
+                >
+                    <i class="bx" :class="filter.icon"></i>
+                    {{ filter.label }} ({{ filter.count }})
+                </a-button>
+                <a-button v-if="flagCounts.buried > 0" class="me-3" @click="onUnburyAll">
+                    <i class="bx bx-undo flag-filter-icon"></i>
+                    {{ t("review_flags.unbury_all") }}
+                </a-button>
 
                 <div style="width: 300px; padding: 0">
                     <Input
@@ -654,6 +748,68 @@ onMounted(async () => {
                                         openDownOf(question.id),
                                     )
                                 }}
+                            </span>
+                            <template v-if="flagById[question.id]">
+                                <span
+                                    v-if="flagById[question.id].suspended"
+                                    class="flag-badge flag-badge-suspended"
+                                >
+                                    <i class="bx bx-pause-circle" aria-hidden="true"></i>
+                                    {{ t("review_flags.label.suspended") }}
+                                </span>
+                                <span
+                                    v-if="flagById[question.id].isLeech"
+                                    class="flag-badge flag-badge-leech"
+                                    :title="
+                                        t('review_flags.label.leech_lapses', {
+                                            n: flagById[question.id].lapses,
+                                        })
+                                    "
+                                >
+                                    <i class="bx bx-bug" aria-hidden="true"></i>
+                                    {{ t("review_flags.label.leech") }}
+                                </span>
+                                <span
+                                    v-if="flagById[question.id].buried"
+                                    class="flag-badge flag-badge-buried"
+                                >
+                                    <i class="bx bx-time-five" aria-hidden="true"></i>
+                                    {{ t("review_flags.label.buried") }}
+                                </span>
+                            </template>
+                            <span class="flag-actions">
+                                <a-button
+                                    v-if="flagById[question.id]?.suspended"
+                                    size="small"
+                                    :disabled="flagBusyIds.has(question.id)"
+                                    @click="runFlagAction([question.id], 'Unsuspend')"
+                                >
+                                    {{ t("review_flags.action.unsuspend") }}
+                                </a-button>
+                                <a-button
+                                    v-if="flagById[question.id]?.buried"
+                                    size="small"
+                                    :disabled="flagBusyIds.has(question.id)"
+                                    @click="runFlagAction([question.id], 'Unbury')"
+                                >
+                                    {{ t("review_flags.action.unbury") }}
+                                </a-button>
+                                <a-button
+                                    v-if="flagById[question.id]?.isLeech"
+                                    size="small"
+                                    :disabled="flagBusyIds.has(question.id)"
+                                    @click="runFlagAction([question.id], 'ClearLeech')"
+                                >
+                                    {{ t("review_flags.action.clear_leech") }}
+                                </a-button>
+                                <a-button
+                                    v-if="!flagById[question.id]?.suspended"
+                                    size="small"
+                                    :disabled="flagBusyIds.has(question.id)"
+                                    @click="runFlagAction([question.id], 'Suspend')"
+                                >
+                                    {{ t("review_flags.action.suspend") }}
+                                </a-button>
                             </span>
                         </div>
                         <div
@@ -1137,6 +1293,49 @@ onMounted(async () => {
     color: var(--c-danger-text);
     border-color: var(--c-danger);
     background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
+}
+
+.flag-filter i,
+.flag-filter-icon {
+    margin-right: 6px;
+}
+
+.flag-filter.is-active {
+    color: var(--c-warning-text);
+    border-color: var(--c-warning);
+    background: color-mix(in srgb, var(--c-warning) 14%, var(--c-surface));
+}
+
+.flag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.flag-badge-suspended {
+    color: var(--c-danger-text);
+    background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface));
+}
+
+.flag-badge-leech {
+    color: var(--c-warning-text);
+    background: color-mix(in srgb, var(--c-warning) 14%, var(--c-surface));
+}
+
+.flag-badge-buried {
+    color: var(--c-text-muted);
+    background: color-mix(in srgb, var(--c-text-muted) 14%, var(--c-surface));
+}
+
+.flag-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
 }
 
 .question-item-toogle-btn {

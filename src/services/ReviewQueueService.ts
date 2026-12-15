@@ -58,6 +58,30 @@ export class ReviewQueue {
         this.pending.push({ card, due: Math.max(dueUtc.getTime(), now.getTime()), gap: 0 });
     }
 
+    /**
+     * Bỏ thẻ khỏi hàng đợi (hoãn / tạm ngưng): trả bản đang có, ưu tiên bản trong hàng chờ (trạng thái mới nhất).
+     * Nếu là thẻ đang hiện thì current() thành null cho tới khi gọi next().
+     */
+    drop(questionId: string): ReviewCard | null {
+        const waiting = this.pending.find((p) => p.card.question.id === questionId)?.card ?? null;
+        const queued = this.items.find((c) => c.question.id === questionId) ?? null;
+        const showing = this.active?.question.id === questionId ? this.active : null;
+
+        this.pending = this.pending.filter((p) => p.card.question.id !== questionId);
+        this.items = this.items.filter((c) => c.question.id !== questionId);
+        if (showing) this.active = null;
+
+        return waiting ?? showing ?? queued;
+    }
+
+    /** Hoàn tác drop: đưa thẻ lên đầu hàng đợi (next() sẽ trả nó), bỏ bản trùng nếu có. */
+    restore(card: ReviewCard): void {
+        const id = card.question.id;
+        if (this.active?.question.id === id) return;
+        this.pending = this.pending.filter((p) => p.card.question.id !== id);
+        this.items = [card, ...this.items.filter((c) => c.question.id !== id)];
+    }
+
     /** Thêm thẻ của lần tải sau, bỏ thẻ đã có trong hàng đợi. */
     append(cards: ReviewCard[]): void {
         const known = new Set(this.all().map((c) => c.question.id));

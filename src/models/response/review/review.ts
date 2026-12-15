@@ -1,4 +1,5 @@
 import type { ResponseQuestion } from "@/models/response/question";
+import type { ReviewLeechAction } from "@/models/request/review/review";
 
 export type ReviewState = "New" | "Learning" | "Review" | "Relearning";
 
@@ -31,6 +32,19 @@ export interface ReviewCardState {
     state: ReviewState;
     due: string;
     preview: ReviewPreview;
+    /** Số lần quên khi thẻ vừa chạm ngưỡng leech; null = không báo */
+    leechAlert: number | null;
+    /** Thẻ vừa bị tạm ngưng (leech + cài đặt "Suspend") */
+    suspended: boolean;
+}
+
+/** Cờ đang hiệu lực của một câu (chỉ câu có ít nhất một cờ mới có trong danh sách) */
+export interface ReviewFlag {
+    questionId: string;
+    suspended: boolean;
+    buried: boolean;
+    isLeech: boolean;
+    lapses: number;
 }
 
 export interface ReviewCountItem {
@@ -53,6 +67,8 @@ export interface ReviewSetting {
     newCardsPerDay: number;
     maxReviewsPerDay: number;
     timeZone: string;
+    leechThreshold: number;
+    leechAction: ReviewLeechAction;
 }
 
 /** Hạn mức riêng của thư mục/bộ; null = không đặt (dùng hạn mức chung hoặc của nơi chứa) */

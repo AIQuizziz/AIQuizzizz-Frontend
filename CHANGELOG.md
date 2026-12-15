@@ -6,6 +6,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Hoãn, tạm ngưng thẻ và báo leech khi ôn tập
+- Phiên ôn: hai nút "Hoãn đến mai" (phím `-`) và "Tạm ngưng" (phím `@`) cạnh 👍/👎. Bấm thì thẻ rời hàng đợi, số đếm giảm và hiện thông báo có nút "Hoàn tác" (đưa thẻ trở lại đầu hàng đợi). Lỗi thì giữ nguyên thẻ. Dòng gợi ý phím tắt được cập nhật.
+- Chấm một thẻ chạm ngưỡng leech thì hiện cảnh báo "Thẻ này bạn đã quên n lần"; nếu thẻ bị tạm ngưng theo cài đặt thì thêm "và đã được tạm ngưng" và thẻ không quay lại trong phiên.
+- Cài đặt ôn tập: thêm "Ngưỡng leech" (1–99) và "Khi thành leech" (chỉ đánh dấu / đánh dấu + tạm ngưng).
+- `ReviewQueue.drop` / `restore` (hàng đợi ôn) và `ApiReview.getFlags` / `updateFlags`.
+- Chi tiết bộ: mỗi câu hiện nhãn "Tạm ngưng" / "Leech" / "Hoãn đến mai" theo cờ của chính người xem, kèm nút "Bật lại", "Bỏ hoãn", "Bỏ leech" và nút "Tạm ngưng" cho câu chưa bị tạm ngưng (mọi người xem được bộ đều thấy, không cần quyền sửa). Cạnh bộ lọc "Cần sửa" có thêm các bộ lọc "Tạm ngưng n", "Leech n", "Đang hoãn n" (chỉ hiện khi n > 0, chỉ bật được một, kết hợp được với "Cần sửa", loại câu và tìm kiếm) và nút "Bỏ hoãn tất cả" khi có câu đang hoãn. Composable `useReviewFlags`; không tải được cờ thì không hiện nhãn và không chặn trang.
+
 ### Added — Hạn mức ôn tập cho từng bộ và thư mục
 - Hộp "Hạn mức ôn tập" (`ReviewLimitModal`) đặt riêng số câu mới mỗi ngày và số lượt ôn tối đa mỗi ngày cho một thư mục hoặc một bộ câu hỏi. Để trống một ô là không giới hạn riêng mục đó; có dòng nhắc hạn mức chung trong cài đặt; nút "Xoá hạn mức" bỏ cả hai. Lưu xong số đếm mới/đến hạn được tải lại.
 - Mở hộp từ: menu "..." của chi tiết thư mục (mọi người xem được đều thấy, không cần quyền sửa), nút nhỏ trên từng ô thư mục (danh sách thư mục và mục "Thư mục con"), và nút cạnh ô "Ôn tập" ở chi tiết bộ câu hỏi.
