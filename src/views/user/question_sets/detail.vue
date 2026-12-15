@@ -380,7 +380,11 @@ const runFlagAction = async (questionIds: string[], action: ReviewFlagAction): P
     flagBusyIds.value = new Set([...flagBusyIds.value, ...questionIds]);
     try {
         // lỗi: toast do interceptor của Api hiện, nhãn giữ nguyên
-        await applyFlags(questionIds, action);
+        const ok = await applyFlags(questionIds, action);
+        // tạm ngưng / gỡ tạm ngưng / gỡ hoãn đổi số thẻ đến hạn của bộ: tải lại huy hiệu số thẻ
+        if (ok && (action === "Suspend" || action === "Unsuspend" || action === "Unbury")) {
+            void loadReviewCounts();
+        }
     } finally {
         const next = new Set(flagBusyIds.value);
         for (const id of questionIds) next.delete(id);

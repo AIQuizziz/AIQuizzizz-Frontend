@@ -1876,7 +1876,7 @@
         "explanation": "Giải thích",
         "answer_placeholder": "Nhập đáp án...",
         "answer_failed": "Chưa lưu được câu trả lời. Bấm lại để thử lại.",
-        "shortcuts_hint": "Space / Enter: tiếp tục · 1–4: chấm · -: hoãn đến mai · @: tạm ngưng",
+        "shortcuts_hint": "Space / Enter: tiếp tục · 1–4: chấm · -: hoãn đến mai · {'@'}: tạm ngưng",
         "done": {
             "title": "Xong phần hôm nay",
             "reviewed": "Số thẻ đã ôn: {n}",

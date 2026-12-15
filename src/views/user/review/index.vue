@@ -196,8 +196,11 @@ const loadSession = async () => {
 // thẻ server đã từ chối chấm (vd: câu bị xoá / thành nháp): không đưa lại vào phiên khi tải thêm
 const rejectedIds = new Set<string>();
 
+// đang tải lại phiên: hoàn tác trong lúc này chỉ đưa thẻ về đầu hàng đợi, để refill hiện nó
+let refilling = false;
 // hết thẻ: tải lại phiên một lần (có thể còn thẻ mới / thẻ ôn ngoài lô vừa tải); vẫn rỗng -> màn hình xong
 const refillQueue = async () => {
+    refilling = true;
     try {
         const data = await fetchSession();
         if (data) {
@@ -205,7 +208,6 @@ const refillQueue = async () => {
             const cards = data.cards.filter((c) => !rejectedIds.has(c.question.id));
             trackCards(cards);
             queue.append(cards);
-            queue.next();
         }
     } catch (error: any) {
         const errorKeys = Object.keys(error?.response?.data?.errors ?? {});
@@ -214,7 +216,11 @@ const refillQueue = async () => {
             return;
         }
         // lỗi khác: coi như hết phần hôm nay
+    } finally {
+        refilling = false;
     }
+    // lấy thẻ kế tiếp (kể cả thẻ vừa được hoàn tác trong lúc tải)
+    if (!queue.current()) queue.next();
     showCurrent();
 };
 //#endregion
@@ -260,6 +266,7 @@ const undoFlag = async (action: CardFlagAction, card: ReviewCard, toastKey: stri
         if (!result?.data?.success) return;
         message.destroy(toastKey);
         queue.restore(card);
+        if (refilling) return; // refillQueue sẽ lấy thẻ vừa khôi phục từ đầu hàng đợi
         if (queue.current()) syncQueue();
         else if (queue.next()) showCurrent(); // đang ở màn hình "xong": thẻ vừa hoàn tác hiện lại
     } catch {

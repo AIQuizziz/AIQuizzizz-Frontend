@@ -1876,7 +1876,7 @@
         "explanation": "Explanation",
         "answer_placeholder": "Enter your answer...",
         "answer_failed": "Could not save your answer. Press again to retry.",
-        "shortcuts_hint": "Space / Enter: continue · 1–4: rate · -: bury until tomorrow · @: suspend",
+        "shortcuts_hint": "Space / Enter: continue · 1–4: rate · -: bury until tomorrow · {'@'}: suspend",
         "done": {
             "title": "Done for today",
             "reviewed": "Cards reviewed: {n}",
