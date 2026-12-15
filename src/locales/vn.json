@@ -1957,5 +1957,25 @@
         "saved": "Đã lưu đánh giá",
         "need_fix_filter": "Cần sửa",
         "open_down": "{count} người thấy cần sửa"
+    },
+    "review_flags": {
+        "filter": {
+            "suspended": "Tạm ngưng",
+            "leech": "Leech",
+            "buried": "Đang hoãn"
+        },
+        "unbury_all": "Bỏ hoãn tất cả",
+        "label": {
+            "suspended": "Tạm ngưng",
+            "leech": "Leech",
+            "leech_lapses": "Đã quên {n} lần",
+            "buried": "Hoãn đến mai"
+        },
+        "action": {
+            "unsuspend": "Bật lại",
+            "unbury": "Bỏ hoãn",
+            "clear_leech": "Bỏ leech",
+            "suspend": "Tạm ngưng"
+        }
     }
 }

@@ -1957,5 +1957,25 @@
         "saved": "Rating saved",
         "need_fix_filter": "Needs fixing",
         "open_down": "{count} person thinks it needs fixing | {count} people think it needs fixing"
+    },
+    "review_flags": {
+        "filter": {
+            "suspended": "Suspended",
+            "leech": "Leech",
+            "buried": "Buried"
+        },
+        "unbury_all": "Unbury all",
+        "label": {
+            "suspended": "Suspended",
+            "leech": "Leech",
+            "leech_lapses": "Forgotten {n} times",
+            "buried": "Buried until tomorrow"
+        },
+        "action": {
+            "unsuspend": "Unsuspend",
+            "unbury": "Unbury",
+            "clear_leech": "Clear leech",
+            "suspend": "Suspend"
+        }
     }
 }
