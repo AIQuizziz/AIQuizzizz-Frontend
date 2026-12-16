@@ -330,13 +330,19 @@ svg {
     .ant-table-cell {
         padding: 10px 8px !important;
     }
+    /* ant-design không đặt flex cho .ant-pagination: thiếu display thì flex-wrap/flex-basis dưới đây vô tác dụng,
+       dòng "1-5 of 5" nằm chung hàng với ô trang cao 40px và lệch lên trên */
     .ant-pagination {
+        display: flex;
+        align-items: center;
         flex-wrap: wrap;
         justify-content: center;
         row-gap: 6px;
     }
     .ant-pagination-total-text {
         flex-basis: 100%;
+        height: auto;
+        line-height: 1.5;
         text-align: center;
         margin: 0 0 4px;
     }

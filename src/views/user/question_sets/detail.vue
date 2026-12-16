@@ -780,34 +780,46 @@ onMounted(async () => {
                             <span class="flag-actions">
                                 <a-button
                                     v-if="flagById[question.id]?.suspended"
+                                    type="text"
                                     size="small"
+                                    class="flag-action-btn"
                                     :disabled="flagBusyIds.has(question.id)"
                                     @click="runFlagAction([question.id], 'Unsuspend')"
                                 >
+                                    <i class="bx bx-play-circle" aria-hidden="true"></i>
                                     {{ t("review_flags.action.unsuspend") }}
                                 </a-button>
                                 <a-button
                                     v-if="flagById[question.id]?.buried"
+                                    type="text"
                                     size="small"
+                                    class="flag-action-btn"
                                     :disabled="flagBusyIds.has(question.id)"
                                     @click="runFlagAction([question.id], 'Unbury')"
                                 >
+                                    <i class="bx bx-undo" aria-hidden="true"></i>
                                     {{ t("review_flags.action.unbury") }}
                                 </a-button>
                                 <a-button
                                     v-if="flagById[question.id]?.isLeech"
+                                    type="text"
                                     size="small"
+                                    class="flag-action-btn"
                                     :disabled="flagBusyIds.has(question.id)"
                                     @click="runFlagAction([question.id], 'ClearLeech')"
                                 >
+                                    <i class="bx bx-eraser" aria-hidden="true"></i>
                                     {{ t("review_flags.action.clear_leech") }}
                                 </a-button>
                                 <a-button
                                     v-if="!flagById[question.id]?.suspended"
+                                    type="text"
                                     size="small"
+                                    class="flag-action-btn"
                                     :disabled="flagBusyIds.has(question.id)"
                                     @click="runFlagAction([question.id], 'Suspend')"
                                 >
+                                    <i class="bx bx-pause-circle" aria-hidden="true"></i>
                                     {{ t("review_flags.action.suspend") }}
                                 </a-button>
                             </span>
@@ -1331,11 +1343,28 @@ onMounted(async () => {
     background: color-mix(in srgb, var(--c-text-muted) 14%, var(--c-surface));
 }
 
+/* nút cờ ôn tập: nhẹ như nút 👍/👎 (không viền, chữ nhạt, cao 32px), nằm ngay sau nhãn trạng thái */
+/* contents: các nút chảy chung hàng (flex-wrap) với 👍/👎 và nhãn, không gãy thành khối riêng */
 .flag-actions {
+    display: contents;
+}
+.flag-actions .flag-action-btn {
     display: inline-flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-left: auto;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--c-text-muted);
+    border-radius: var(--ui-r-md);
+}
+.flag-actions .flag-action-btn i {
+    font-size: 16px;
+}
+.flag-actions .flag-action-btn:not(:disabled):hover {
+    color: var(--c-text);
+    background: var(--c-surface-raised);
 }
 
 .question-item-toogle-btn {
