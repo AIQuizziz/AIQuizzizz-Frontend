@@ -389,11 +389,14 @@ textarea.ant-input {
 }
 
 /* -------- modal / drawer / confirm -------- */
-.ant-modal-header {
-    background: var(--c-surface-raised);
+/* ant-design tô nền trắng cho header bằng `.ant-modal .ant-modal-header` (2 class), nên phải
+   cùng độ ưu tiên mới thắng. Nền trong suốt để header trùng màu thân modal (main.css và
+   .medium-modal đặt nền khác nhau cho .ant-modal-content). */
+.ant-modal .ant-modal-header {
+    background: transparent;
     border-bottom-color: var(--c-border);
 }
-.ant-modal-title {
+.ant-modal .ant-modal-title {
     color: var(--c-text);
 }
 .ant-modal-close {
