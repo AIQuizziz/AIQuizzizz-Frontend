@@ -24,6 +24,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - Nút 👍/👎 bỏ focus sau khi lưu xong, nên phím tắt chấm thẻ ở Ôn tập dùng lại được ngay; trên nút 👍/👎 chỉ Enter/Space là của nút (1–4 vẫn chấm thẻ), trong khung lý do/ghi chú thì mọi phím là của khung. Huy hiệu "cần sửa" dùng số ít/số nhiều (en); tải lại chi tiết bộ giữ các bộ lọc đang bật.
 - Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
 
+### Fixed — Tiêu đề hộp thoại nền trắng ở dark mode
+
+- Hộp thoại dùng tiêu đề của ant-design (Hạn mức ôn tập, Prompt tạo câu hỏi JSON) không còn thanh tiêu đề nền trắng, chữ mờ ở dark mode: header trong suốt theo màu thân hộp thoại, tiêu đề dùng `--c-text`.
+
 ### Fixed — Phân trang lơ lửng giữa màn hình
 
 - Trang danh sách có phân trang (Thư viện, Bộ tự luận, Thư mục, Lớp học, Quản lý tài khoản...): khung danh sách giãn tới đáy màn hình, thanh phân trang nằm ở đáy khung thay vì ngay dưới danh sách ngắn.
