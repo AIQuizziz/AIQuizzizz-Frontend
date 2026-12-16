@@ -24,6 +24,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - Nút 👍/👎 bỏ focus sau khi lưu xong, nên phím tắt chấm thẻ ở Ôn tập dùng lại được ngay; trên nút 👍/👎 chỉ Enter/Space là của nút (1–4 vẫn chấm thẻ), trong khung lý do/ghi chú thì mọi phím là của khung. Huy hiệu "cần sửa" dùng số ít/số nhiều (en); tải lại chi tiết bộ giữ các bộ lọc đang bật.
 - Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
 
+### Changed — Bỏ tiêu đề lặp ngoài khung chính
+
+- Thư mục, Thư viện: bỏ tiêu đề trang ở ngoài ("Thư mục" phía trên "Thư mục của bạn"), khung chính đã có tiêu đề và nút riêng.
+- Lớp học, Bộ tự luận (danh sách và form tạo/sửa), Cài đặt hệ thống (admin): tiêu đề (và nút "Tham gia lớp học" / "Tạo lớp học") chuyển vào đầu khung chính.
+
 ### Fixed — Nút cờ ôn tập, ô thư mục và phân trang trên điện thoại
 
 - Chi tiết bộ: nút "Tạm ngưng" / "Bật lại" / "Bỏ hoãn" / "Bỏ leech" của từng câu thành nút nhẹ có icon như 👍/👎 (không viền, chữ nhạt, cao 32px), nằm ngay sau nhãn trạng thái thay vì đẩy ra mép phải, xuống dòng cùng hàng.

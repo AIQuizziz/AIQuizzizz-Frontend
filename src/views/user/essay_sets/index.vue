@@ -146,14 +146,14 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="main-title">
-                <span>{{ $t("essay_sets.title") }}</span> <br />
-                <span>{{ $t("essay_sets.sub_title") }}</span>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item essay-card">
+                <div class="content-item-title">
+                    <div>
+                        <span>{{ $t("essay_sets.title") }}</span>
+                        <span>{{ $t("essay_sets.sub_title") }}</span>
+                    </div>
+                </div>
                 <div class="essay-toolbar">
                     <div class="navigator-container essay-tabs" role="tablist">
                         <button

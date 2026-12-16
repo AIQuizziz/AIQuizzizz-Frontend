@@ -201,16 +201,6 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <a-row class="w-100">
-                <a-col class="main-title" :span="20">
-                    <span>{{ $t("question_sets_index.title") }}</span> <br />
-                    <span>
-                        {{ $t("question_sets_index.sub_title") }}
-                    </span>
-                </a-col>
-            </a-row>
-        </div>
         <div class="content">
             <div class="content-item">
                 <div class="content-item-title d-flex align-items-center">
