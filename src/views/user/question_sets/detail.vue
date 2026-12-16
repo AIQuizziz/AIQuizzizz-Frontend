@@ -612,7 +612,7 @@ onMounted(async () => {
                             <span>{{ dayjs(quiz.createdAt).format("DD/MM/YYYY") }}</span>
                         </div>
                     </div>
-                    <div class="d-flex">
+                    <div class="d-flex action-items">
                         <div class="action-item" @click="onRedirectToLearn">
                             {{ $t("detail_QS.buttons.learn") }}
                             <i class="bx bx-analyse"></i>
@@ -1390,22 +1390,45 @@ onMounted(async () => {
 }
 
 @media (max-width: 767.98px) {
+    /* nút: "Thêm vào thư mục" một hàng riêng, hai nút chia sẻ chia đôi hàng dưới */
     .quiz-credit {
-        justify-content: flex-start;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+    .quiz-credit > .share-btn-container:first-child {
+        grid-column: 1 / -1;
+    }
+    .quiz-credit .share-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    .quiz-credit .share-btn:not(.ant-btn-primary) {
+        border-color: var(--content-item-border-color);
     }
 
     .action-container {
         align-items: stretch;
     }
 
-    .action-container > .d-flex {
+    /* ô hành động: Học | Kiểm tra ở hàng 1; Ôn tập (đủ chỗ cho dòng đếm thẻ) + nút hạn mức ở hàng 2.
+       flex-basis thắng `width: 100% !important` của responsive.css. Selector phải mạnh bằng luật desktop
+       `.action-container > .d-flex` (gap 12px): gap lớn hơn 8px thì hai ô nửa hàng bị đẩy xuống dòng */
+    .action-container > .action-items {
         gap: 8px;
+        flex-wrap: wrap;
     }
-
     .action-item {
-        flex: 1 1 0;
+        flex: 1 1 calc(50% - 4px);
         min-width: 0;
         padding: 8px 10px 8px 12px;
+    }
+    .action-item-review {
+        flex-basis: calc(100% - 56px);
+    }
+    .action-limits-btn {
+        flex: 0 0 48px;
+        min-height: 48px;
+        padding: 0;
     }
 
     .action-item i {
