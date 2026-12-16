@@ -171,4 +171,20 @@ const countsTitle = computed(() =>
 .folder-tile-limits-btn:hover {
     color: var(--main-color);
 }
+
+/* điện thoại: nút cao 36px (responsive.css) nên nút hạn mức thành ô vuông có viền cùng cỡ nút Ôn tập,
+   không lơ lửng thành icon trơn cạnh nút có viền */
+@media (max-width: 575.98px) {
+    .folder-tile {
+        align-items: center;
+    }
+    .folder-tile-review {
+        min-height: 36px;
+    }
+    .folder-tile-limits-btn {
+        width: 36px;
+        padding: 0;
+        border: 1px solid var(--content-item-border-color);
+    }
+}
 </style>

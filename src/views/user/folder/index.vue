@@ -436,6 +436,8 @@ onMounted(async () => {
 
 .folder-container {
     display: grid;
+    /* main.css đặt height: 450px cho .folder-container: danh sách dài hơn thì tràn, đè lên thanh phân trang */
+    height: auto;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     grid-auto-rows: min-content;
     gap: 12px;

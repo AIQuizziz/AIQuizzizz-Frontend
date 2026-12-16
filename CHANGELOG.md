@@ -24,6 +24,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - Nút 👍/👎 bỏ focus sau khi lưu xong, nên phím tắt chấm thẻ ở Ôn tập dùng lại được ngay; trên nút 👍/👎 chỉ Enter/Space là của nút (1–4 vẫn chấm thẻ), trong khung lý do/ghi chú thì mọi phím là của khung. Huy hiệu "cần sửa" dùng số ít/số nhiều (en); tải lại chi tiết bộ giữ các bộ lọc đang bật.
 - Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
 
+### Fixed — Nút cờ ôn tập, ô thư mục và phân trang trên điện thoại
+
+- Chi tiết bộ: nút "Tạm ngưng" / "Bật lại" / "Bỏ hoãn" / "Bỏ leech" của từng câu thành nút nhẹ có icon như 👍/👎 (không viền, chữ nhạt, cao 32px), nằm ngay sau nhãn trạng thái thay vì đẩy ra mép phải, xuống dòng cùng hàng.
+- Trang Thư mục: danh sách không còn tràn đè lên thanh phân trang (`.folder-container` cao cố định 450px trong `main.css`); trên điện thoại nút hạn mức của ô thư mục là ô vuông có viền cùng cỡ nút "Ôn tập".
+- Phân trang dưới 768px: dòng "1-5 of 5" lên một hàng riêng, căn giữa, không lệch so với các ô trang (`.ant-pagination` cần `display: flex` thì luật xuống hàng mới có tác dụng).
+
 ### Fixed — Chi tiết bộ trên điện thoại
 
 - Dưới 768px, các ô hành động không còn bị ép 4 ô một hàng (chữ đè icon, "Không có thẻ cần ôn" gãy 3 dòng, nút hạn mức tràn): Học | Kiểm tra một hàng, Ôn tập + nút hạn mức hàng dưới. Nút "Thêm vào thư mục" chiếm một hàng (có viền), "Thêm vào lớp" và "Chia sẻ" chia đôi hàng dưới.
