@@ -24,6 +24,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - Nút 👍/👎 bỏ focus sau khi lưu xong, nên phím tắt chấm thẻ ở Ôn tập dùng lại được ngay; trên nút 👍/👎 chỉ Enter/Space là của nút (1–4 vẫn chấm thẻ), trong khung lý do/ghi chú thì mọi phím là của khung. Huy hiệu "cần sửa" dùng số ít/số nhiều (en); tải lại chi tiết bộ giữ các bộ lọc đang bật.
 - Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
 
+### Fixed — Chi tiết bộ trên điện thoại
+
+- Dưới 768px, các ô hành động không còn bị ép 4 ô một hàng (chữ đè icon, "Không có thẻ cần ôn" gãy 3 dòng, nút hạn mức tràn): Học | Kiểm tra một hàng, Ôn tập + nút hạn mức hàng dưới. Nút "Thêm vào thư mục" chiếm một hàng (có viền), "Thêm vào lớp" và "Chia sẻ" chia đôi hàng dưới.
+
 ### Fixed — Tiêu đề hộp thoại nền trắng ở dark mode
 
 - Hộp thoại dùng tiêu đề của ant-design (Hạn mức ôn tập, Prompt tạo câu hỏi JSON) không còn thanh tiêu đề nền trắng, chữ mờ ở dark mode: header trong suốt theo màu thân hộp thoại, tiêu đề dùng `--c-text`.
