@@ -24,6 +24,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 - Nút 👍/👎 bỏ focus sau khi lưu xong, nên phím tắt chấm thẻ ở Ôn tập dùng lại được ngay; trên nút 👍/👎 chỉ Enter/Space là của nút (1–4 vẫn chấm thẻ), trong khung lý do/ghi chú thì mọi phím là của khung. Huy hiệu "cần sửa" dùng số ít/số nhiều (en); tải lại chi tiết bộ giữ các bộ lọc đang bật.
 - Các chip lý do cao tối thiểu 32px và thao tác được bằng bàn phím (Space/Enter).
 
+### Fixed — Nút đầu trang chi tiết thư mục dính nhau trên điện thoại
+
+- Dưới 768px các nút ở đầu trang chi tiết thư mục có khoảng cách 8px (trước đó gap ngang 0 của trang thắng luật của `responsive.css`) và xếp lại: hàng 1 là số thẻ + "Ôn tập" + "⋯" (ô vuông 48px), hàng 2 là "Chia sẻ thư mục" | "Thêm bộ câu hỏi" chia đôi.
+
 ### Changed — Bỏ tiêu đề lặp ngoài khung chính
 
 - Thư mục, Thư viện: bỏ tiêu đề trang ở ngoài ("Thư mục" phía trên "Thư mục của bạn"), khung chính đã có tiêu đề và nút riêng.
