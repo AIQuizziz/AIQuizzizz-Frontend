@@ -270,36 +270,34 @@ onMounted(async () => {
 
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="main-title">
-                <span>{{ $t("class_index.title") }}</span> <br />
-                <span>
-                    {{ $t("class_index.sub_title") }}
-                </span>
-            </div>
-            <div class="title-button-container">
-                <a-button
-                    type="primary"
-                    class="main-color-btn"
-                    size="large"
-                    @click="modal_join_class_open = true"
-                >
-                    {{ $t("class_index.buttons.join_class") }}
-                    <i class="bx bx-log-in"></i>
-                </a-button>
-                <a-button
-                    type="primary"
-                    class="ms-3 main-color-btn"
-                    size="large"
-                    @click="modal_create_class_open = true"
-                >
-                    {{ $t("class_index.buttons.create_class") }}
-                    <i class="bx bx-plus"></i>
-                </a-button>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item">
+                <div class="content-item-title d-flex align-items-center">
+                    <div>
+                        <span>{{ $t("class_index.title") }}</span>
+                        <span>{{ $t("class_index.sub_title") }}</span>
+                    </div>
+                    <div class="content-item-buttons class-title-buttons">
+                        <a-button
+                            type="primary"
+                            class="main-color-btn content-item-button"
+                            size="large"
+                            @click="modal_join_class_open = true"
+                        >
+                            {{ $t("class_index.buttons.join_class") }}
+                            <i class="bx bx-log-in"></i>
+                        </a-button>
+                        <a-button
+                            type="primary"
+                            class="main-color-btn content-item-button"
+                            size="large"
+                            @click="modal_create_class_open = true"
+                        >
+                            {{ $t("class_index.buttons.create_class") }}
+                            <i class="bx bx-plus"></i>
+                        </a-button>
+                    </div>
+                </div>
                 <div class="content-item-functions">
                     <div class="filter-container">
                         <a-select
@@ -499,6 +497,18 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+/* nút ở tiêu đề khung: main.css đặt `.content-item-title div { flex-direction: column }` cho mọi div trong tiêu đề */
+.content-item-title .class-title-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.class-title-buttons .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
 .title-container {
     width: auto;
 }

@@ -230,14 +230,6 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="main-title">
-                <span>{{ $t("folder_index.title") }}</span> <br />
-                <span>
-                    {{ $t("folder_index.sub_title") }}
-                </span>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item">
                 <!-- giống trang Thư viện: tiêu đề section + nút tạo nằm trong section -->

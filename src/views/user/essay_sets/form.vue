@@ -135,21 +135,20 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="main-title">
-                <span>
-                    {{
-                        isUpdate
-                            ? $t("essay_sets.form.title_update")
-                            : $t("essay_sets.form.title_create")
-                    }}
-                </span>
-                <br />
-                <span>{{ $t("essay_sets.form.sub_title") }}</span>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item essay-form-card">
+                <div class="content-item-title">
+                    <div>
+                        <span>
+                            {{
+                                isUpdate
+                                    ? $t("essay_sets.form.title_update")
+                                    : $t("essay_sets.form.title_create")
+                            }}
+                        </span>
+                        <span>{{ $t("essay_sets.form.sub_title") }}</span>
+                    </div>
+                </div>
                 <a-skeleton v-if="loading" active :paragraph="{ rows: 6 }" />
                 <a-form v-else layout="vertical" class="essay-form" @finish="onSubmit">
                     <div class="essay-form-field">

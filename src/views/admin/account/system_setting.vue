@@ -112,15 +112,13 @@ const getSystemSettingsData = async () => {
 
 <template>
     <div class="page-container">
-        <!-- header title -->
-        <div class="title-container">
-            <div class="main-title">
-                <span>{{ t("admin.system_settings.title") }}</span>
-            </div>
-        </div>
-
         <div class="content">
             <div class="content-item">
+                <div class="content-item-title">
+                    <div>
+                        <span>{{ t("admin.system_settings.title") }}</span>
+                    </div>
+                </div>
                 <a-form
                     layout="vertical"
                     ref="updateSystemSettingFormRef"
