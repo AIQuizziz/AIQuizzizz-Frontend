@@ -474,7 +474,7 @@ onMounted(async () => {
                 <a-button
                     v-if="canEdit"
                     type="primary"
-                    class="ms-3 main-color-btn"
+                    class="ms-3 main-color-btn folder-share-btn"
                     size="large"
                     @click="onOpenShareModal"
                 >
@@ -484,7 +484,7 @@ onMounted(async () => {
                 <a-button
                     v-if="canEdit"
                     type="primary"
-                    class="ms-3 main-color-btn"
+                    class="ms-3 main-color-btn folder-add-btn"
                     size="large"
                     @click="onOpenAddQuestionSet"
                 >
@@ -911,6 +911,28 @@ a.folder-path-item:hover {
     align-items: center;
     gap: 8px 0;
     margin-right: 36px;
+}
+
+/* điện thoại: gap ngang 0 ở trên (desktop dùng ms-3) thắng gap 8px của responsive.css nên các nút dính nhau.
+   Hàng 1: số thẻ + Ôn tập + "⋯"; hàng 2: Chia sẻ | Thêm bộ câu hỏi chia đôi */
+@media (max-width: 767.98px) {
+    .title-button-container {
+        gap: 8px;
+        margin-right: 0;
+    }
+    /* số thẻ chiếm sẵn 40% hàng 1 để "Chia sẻ" không leo lên hàng 1 khi không có nút Ôn tập */
+    .title-button-container > .review-count-badge {
+        flex: 1 1 40%;
+    }
+    .title-button-container .folder-more-btn {
+        flex: 0 0 48px !important;
+        margin-left: auto !important;
+    }
+    .title-button-container .folder-share-btn,
+    .title-button-container .folder-add-btn {
+        order: 1;
+        flex: 1 1 calc(50% - 4px) !important;
+    }
 }
 
 .content-item-title {
