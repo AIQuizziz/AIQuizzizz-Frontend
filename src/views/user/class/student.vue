@@ -85,7 +85,9 @@ const code_limit_time = computed(() =>
             key === NO_EXPIRY
                 ? t("class_member.other.no_expiry")
                 : key +
-                  (key === 1 ? t("class_member.other.day_singular") : t("class_member.other.day_plural")),
+                  (key === 1
+                      ? t("class_member.other.day_singular")
+                      : t("class_member.other.day_plural")),
         value: key,
     })),
 );
@@ -263,7 +265,8 @@ const getInvitationCode = async () => {
 const onResetInvitation = async () => {
     const result = await ApiClass.CreateNewInvitation({
         ...invitationFormState,
-        expiredTime: invitationFormState.expiredTime === NO_EXPIRY ? null : invitationFormState.expiredTime,
+        expiredTime:
+            invitationFormState.expiredTime === NO_EXPIRY ? null : invitationFormState.expiredTime,
     });
     if (result.data.success) {
         message.success(t("message.created_new_invitation"));
@@ -450,41 +453,43 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="breadcrumb-container">
-                <ul>
-                    <li class="title-breadcrumb-item">
-                        <RouterLink :to="{ name: 'User_Class' }">
-                            <span>{{ $t("class_index.title") }}</span> <br />
-                        </RouterLink>
-                        <i class="bx bx-chevron-right"></i>
-                    </li>
-                    <template v-if="userRoleInClass === CLASS_STUDENT_POSITION.OWNER">
-                        <li class="title-breadcrumb-item">
-                            <RouterLink
-                                :to="{ name: '' }"
-                                class="breadcrumb-item-class"
-                                @click="modal_update_open = true"
-                            >
-                                <span> {{ classData.name }} </span>
-                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                            </RouterLink>
-                            <i class="bx bx-edit"></i>
-                        </li>
-                    </template>
-                    <template v-else>
-                        <li class="title-breadcrumb-item">
-                            <RouterLink :to="{ name: '' }" class="breadcrumb-item-class">
-                                <span> {{ classData.name }} </span>
-                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                            </RouterLink>
-                        </li>
-                    </template>
-                </ul>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item">
+                <nav class="breadcrumb-container card-breadcrumb">
+                    <ul>
+                        <li class="title-breadcrumb-item">
+                            <RouterLink :to="{ name: 'User_Class' }">
+                                <span>{{ $t("class_index.title") }}</span> <br />
+                            </RouterLink>
+                            <i class="bx bx-chevron-right"></i>
+                        </li>
+                        <template v-if="userRoleInClass === CLASS_STUDENT_POSITION.OWNER">
+                            <li class="title-breadcrumb-item">
+                                <RouterLink
+                                    :to="{ name: '' }"
+                                    class="breadcrumb-item-class"
+                                    @click="modal_update_open = true"
+                                >
+                                    <span> {{ classData.name }} </span>
+                                    <span class="breadcrumb-item-topic">
+                                        {{ classData.topic }}
+                                    </span>
+                                </RouterLink>
+                                <i class="bx bx-edit"></i>
+                            </li>
+                        </template>
+                        <template v-else>
+                            <li class="title-breadcrumb-item">
+                                <RouterLink :to="{ name: '' }" class="breadcrumb-item-class">
+                                    <span> {{ classData.name }} </span>
+                                    <span class="breadcrumb-item-topic">
+                                        {{ classData.topic }}
+                                    </span>
+                                </RouterLink>
+                            </li>
+                        </template>
+                    </ul>
+                </nav>
                 <div class="content-item-title">
                     <div>
                         <span>{{ $t("class_member.title") }}</span>
@@ -813,10 +818,7 @@ onMounted(async () => {
         <template #footer>
             <a-form layout="vertical" class="w-100 d-flex align-items-end justify-content-between">
                 <a-form-item :label="t('class_member.modal.time_limit_label')">
-                    <a-select
-                        v-model:value="invitationFormState.expiredTime"
-                        style="width: 200px"
-                    >
+                    <a-select v-model:value="invitationFormState.expiredTime" style="width: 200px">
                         <a-select-option v-for="option in code_limit_time" :value="option.value">
                             {{ option.label }}
                         </a-select-option>

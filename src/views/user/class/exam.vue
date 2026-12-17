@@ -384,41 +384,43 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="breadcrumb-container">
-                <ul>
-                    <li class="title-breadcrumb-item">
-                        <RouterLink :to="{ name: 'User_Class' }">
-                            <span>{{ $t("class_index.title") }}</span> <br />
-                        </RouterLink>
-                        <i class="bx bx-chevron-right"></i>
-                    </li>
-                    <template v-if="userRoleInClass === CLASS_STUDENT_POSITION.OWNER">
-                        <li class="title-breadcrumb-item">
-                            <RouterLink
-                                :to="{ name: '' }"
-                                class="breadcrumb-item-class"
-                                @click="modal_update_open = true"
-                            >
-                                <span> {{ classData.name }} </span>
-                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                            </RouterLink>
-                            <i class="bx bx-edit"></i>
-                        </li>
-                    </template>
-                    <template v-else>
-                        <li class="title-breadcrumb-item">
-                            <RouterLink :to="{ name: '' }" class="breadcrumb-item-class">
-                                <span> {{ classData.name }} </span>
-                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                            </RouterLink>
-                        </li>
-                    </template>
-                </ul>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item">
+                <nav class="breadcrumb-container card-breadcrumb">
+                    <ul>
+                        <li class="title-breadcrumb-item">
+                            <RouterLink :to="{ name: 'User_Class' }">
+                                <span>{{ $t("class_index.title") }}</span> <br />
+                            </RouterLink>
+                            <i class="bx bx-chevron-right"></i>
+                        </li>
+                        <template v-if="userRoleInClass === CLASS_STUDENT_POSITION.OWNER">
+                            <li class="title-breadcrumb-item">
+                                <RouterLink
+                                    :to="{ name: '' }"
+                                    class="breadcrumb-item-class"
+                                    @click="modal_update_open = true"
+                                >
+                                    <span> {{ classData.name }} </span>
+                                    <span class="breadcrumb-item-topic">
+                                        {{ classData.topic }}
+                                    </span>
+                                </RouterLink>
+                                <i class="bx bx-edit"></i>
+                            </li>
+                        </template>
+                        <template v-else>
+                            <li class="title-breadcrumb-item">
+                                <RouterLink :to="{ name: '' }" class="breadcrumb-item-class">
+                                    <span> {{ classData.name }} </span>
+                                    <span class="breadcrumb-item-topic">
+                                        {{ classData.topic }}
+                                    </span>
+                                </RouterLink>
+                            </li>
+                        </template>
+                    </ul>
+                </nav>
                 <div class="content-item-title">
                     <div>
                         <span>{{ $t("class_index.title") }}</span>
@@ -499,7 +501,13 @@ onMounted(async () => {
                                 <div class="exam-item-info exam-info-detail">
                                     <div class="exam-item-questions">
                                         <i class="bx bx-message-square-edit bx-rotate-270"></i>
-                                        {{ t("class_exam.other.questions_n", { n: exam.numberOfQuestions ?? 0 }, exam.numberOfQuestions ?? 0) }}
+                                        {{
+                                            t(
+                                                "class_exam.other.questions_n",
+                                                { n: exam.numberOfQuestions ?? 0 },
+                                                exam.numberOfQuestions ?? 0,
+                                            )
+                                        }}
                                     </div>
                                     <div class="exam-item-time">
                                         <i class="bx bx-time-five"></i>
@@ -525,7 +533,11 @@ onMounted(async () => {
                             </div>
                             <div class="exam-item-actions">
                                 <a-button
-                                    v-if="userRoleInClass === CLASS_STUDENT_POSITION.STUDENT && exam.status === CLASS_EXAM_STATUS.ACTIVE && canAttempt(exam)"
+                                    v-if="
+                                        userRoleInClass === CLASS_STUDENT_POSITION.STUDENT &&
+                                        exam.status === CLASS_EXAM_STATUS.ACTIVE &&
+                                        canAttempt(exam)
+                                    "
                                     type="primary"
                                     class="main-color-btn"
                                     @click="onRedirectToAttempt(exam.testId)"

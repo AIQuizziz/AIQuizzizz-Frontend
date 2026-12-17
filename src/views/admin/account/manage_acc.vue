@@ -296,148 +296,154 @@ const getUsersData = async () => {
 
 <template>
     <div class="page-container">
-        <!-- header title -->
-        <div class="title-container">
-            <a-row class="w-100">
-                <a-col class="main-title" :span="20">
-                    <span>{{ t(`admin.manage_acc.title`) }}</span>
-                </a-col>
-            </a-row>
-        </div>
-
         <div class="content">
-            <!-- filter area -->
-            <div class="filter-input-item">
-                <!-- filter text input  -->
-                <div class="filter-input-full">
-                    <!-- gắn trực tiếp vào pageParams.keyword nên giá trị khôi phục từ ?keyword= hiển thị đúng -->
-                    <a-input
-                        class="custom-input"
-                        v-model:value="pageParams.keyword"
-                        :placeholder="t('admin.manage_acc.search_placeholder')"
-                        allow-clear
-                        @input="onKeywordChange"
-                        @press-enter="onFilterChange"
+            <div class="content-item">
+                <div class="content-item-title">
+                    <div>
+                        <span>{{ t(`admin.manage_acc.title`) }}</span>
+                    </div>
+                </div>
+                <!-- filter area -->
+                <div class="filter-input-item">
+                    <!-- filter text input  -->
+                    <div class="filter-input-full">
+                        <!-- gắn trực tiếp vào pageParams.keyword nên giá trị khôi phục từ ?keyword= hiển thị đúng -->
+                        <a-input
+                            class="custom-input"
+                            v-model:value="pageParams.keyword"
+                            :placeholder="t('admin.manage_acc.search_placeholder')"
+                            allow-clear
+                            @input="onKeywordChange"
+                            @press-enter="onFilterChange"
+                        >
+                            <template #prefix>
+                                <i class="bx bx-search"></i>
+                            </template>
+                        </a-input>
+                    </div>
+
+                    <!-- filter account status -->
+                    <a-select
+                        class="filter-select"
+                        v-model:value="pageParams.isBanned"
+                        @change="onFilterChange"
                     >
-                        <template #prefix>
-                            <i class="bx bx-search"></i>
-                        </template>
-                    </a-input>
+                        <a-select-option
+                            v-for="option in account_status_credit_options"
+                            :key="option.value"
+                            :value="option.value"
+                        >
+                            {{ option.label }}
+                        </a-select-option>
+                    </a-select>
+
+                    <!-- filter account role -->
+                    <a-select
+                        class="filter-select"
+                        v-model:value="pageParams.role"
+                        @change="onFilterChange"
+                    >
+                        <a-select-option
+                            v-for="option in account_role_credit_options"
+                            :key="option.value"
+                            :value="option.value"
+                        >
+                            {{ option.label }}
+                        </a-select-option>
+                    </a-select>
                 </div>
 
-                <!-- filter account status -->
-                <a-select
-                    class="filter-select"
-                    v-model:value="pageParams.isBanned"
-                    @change="onFilterChange"
-                >
-                    <a-select-option
-                        v-for="option in account_status_credit_options"
-                        :key="option.value"
-                        :value="option.value"
+                <!-- table list account -->
+                <div class="account-table">
+                    <a-table
+                        :data-source="dataSource"
+                        :columns="columns"
+                        row-key="id"
+                        :pagination="false"
                     >
-                        {{ option.label }}
-                    </a-select-option>
-                </a-select>
-
-                <!-- filter account role -->
-                <a-select
-                    class="filter-select"
-                    v-model:value="pageParams.role"
-                    @change="onFilterChange"
-                >
-                    <a-select-option
-                        v-for="option in account_role_credit_options"
-                        :key="option.value"
-                        :value="option.value"
-                    >
-                        {{ option.label }}
-                    </a-select-option>
-                </a-select>
-            </div>
-
-            <!-- table list account -->
-            <div class="account-table">
-                <a-table
-                    :data-source="dataSource"
-                    :columns="columns"
-                    row-key="id"
-                    :pagination="false"
-                >
-                    <template #bodyCell="{ column, record }">
-                        <template v-if="column.key === 'fullName'">
-                            <div class="account-name-cell">
-                                <UserAvatar :avatar-id="record.avatarId" :size="32" :alt="record.fullName" />
-                                <span>{{ record.fullName }}</span>
-                            </div>
-                        </template>
-                        <template v-if="column.key === 'role'">
-                            <span :class="['role-badge', `role-${String(record.role).toLowerCase()}`]">{{
-                                record.role
-                            }}</span>
-                        </template>
-                        <template v-if="column.key === 'ban'">
-                            <div class="action-cell">
-                                <template v-if="user_info.roles.includes('Administrator')">
-                                    <!-- icon assign moderator -->
-                                    <a-tooltip>
-                                        <template #title>
-                                            {{ t("admin.manage_acc.tooltip_demote") }}
-                                        </template>
-                                        <i
-                                            v-if="record.role === 'Moderator'"
-                                            class="bx bx-id-card role-action role-action-demote"
-                                            @click="onDemoteToUser(record)"
-                                        ></i>
-                                    </a-tooltip>
-
-                                    <!-- icon assign user -->
-                                    <a-tooltip>
-                                        <template #title>
-                                            {{ t("admin.manage_acc.tooltip_promote") }}
-                                        </template>
-                                        <i
-                                            v-if="record.role === 'User'"
-                                            class="bx bx-id-card role-action role-action-promote"
-                                            @click="onPromoteToModerator(record)"
-                                        ></i>
-                                    </a-tooltip>
-                                </template>
-
-                                <!-- button ban.active user -->
-                                <a-tooltip>
-                                    <template #title>
-                                        {{ t("admin.manage_acc.tooltip_ban") }}
-                                    </template>
-                                    <a-switch
-                                        v-if="record.role !== 'Administrator'"
-                                        v-model:checked="record.isBanned"
-                                        :checked-children="''"
-                                        :un-checked-children="''"
-                                        @change="onToggle(record)"
+                        <template #bodyCell="{ column, record }">
+                            <template v-if="column.key === 'fullName'">
+                                <div class="account-name-cell">
+                                    <UserAvatar
+                                        :avatar-id="record.avatarId"
+                                        :size="32"
+                                        :alt="record.fullName"
                                     />
-                                </a-tooltip>
-                            </div>
+                                    <span>{{ record.fullName }}</span>
+                                </div>
+                            </template>
+                            <template v-if="column.key === 'role'">
+                                <span
+                                    :class="[
+                                        'role-badge',
+                                        `role-${String(record.role).toLowerCase()}`,
+                                    ]"
+                                    >{{ record.role }}</span
+                                >
+                            </template>
+                            <template v-if="column.key === 'ban'">
+                                <div class="action-cell">
+                                    <template v-if="user_info.roles.includes('Administrator')">
+                                        <!-- icon assign moderator -->
+                                        <a-tooltip>
+                                            <template #title>
+                                                {{ t("admin.manage_acc.tooltip_demote") }}
+                                            </template>
+                                            <i
+                                                v-if="record.role === 'Moderator'"
+                                                class="bx bx-id-card role-action role-action-demote"
+                                                @click="onDemoteToUser(record)"
+                                            ></i>
+                                        </a-tooltip>
+
+                                        <!-- icon assign user -->
+                                        <a-tooltip>
+                                            <template #title>
+                                                {{ t("admin.manage_acc.tooltip_promote") }}
+                                            </template>
+                                            <i
+                                                v-if="record.role === 'User'"
+                                                class="bx bx-id-card role-action role-action-promote"
+                                                @click="onPromoteToModerator(record)"
+                                            ></i>
+                                        </a-tooltip>
+                                    </template>
+
+                                    <!-- button ban.active user -->
+                                    <a-tooltip>
+                                        <template #title>
+                                            {{ t("admin.manage_acc.tooltip_ban") }}
+                                        </template>
+                                        <a-switch
+                                            v-if="record.role !== 'Administrator'"
+                                            v-model:checked="record.isBanned"
+                                            :checked-children="''"
+                                            :un-checked-children="''"
+                                            @change="onToggle(record)"
+                                        />
+                                    </a-tooltip>
+                                </div>
+                            </template>
                         </template>
-                    </template>
-                </a-table>
-            </div>
-            <div class="pagination-container">
-                <a-pagination
-                    @change="onPaginationChange"
-                    v-model:current="pageParams.pageNumber"
-                    :total="pageParams.totalCount"
-                    :pageSize="pageParams.pageSize"
-                    :show-total="
-                        (total: any, range: any) =>
-                            `${range[0]}-${range[1]} of ${total} ${t('class_member.other.items')}`
-                    "
-                    show-size-changer
-                    class="crud-layout-pagination"
-                    :locale="{
-                        items_per_page: t('class_index.other.pages'),
-                    }"
-                ></a-pagination>
+                    </a-table>
+                </div>
+                <div class="pagination-container">
+                    <a-pagination
+                        @change="onPaginationChange"
+                        v-model:current="pageParams.pageNumber"
+                        :total="pageParams.totalCount"
+                        :pageSize="pageParams.pageSize"
+                        :show-total="
+                            (total: any, range: any) =>
+                                `${range[0]}-${range[1]} of ${total} ${t('class_member.other.items')}`
+                        "
+                        show-size-changer
+                        class="crud-layout-pagination"
+                        :locale="{
+                            items_per_page: t('class_index.other.pages'),
+                        }"
+                    ></a-pagination>
+                </div>
             </div>
         </div>
     </div>

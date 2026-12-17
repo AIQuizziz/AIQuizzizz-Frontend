@@ -211,20 +211,12 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <a-row class="w-100 d-flex align-items-center">
-                <a-col :span="1">
-                    <RouterLink :to="{ name: 'User_Library' }">
-                        <i class="bx bx-chevron-left navigator-back-button"></i>
-                    </RouterLink>
-                </a-col>
-                <a-col class="main-title" :span="23">
-                    <span> {{ $t("detail_QS.other.library") }}</span> <br />
-                </a-col>
-            </a-row>
-        </div>
         <div class="content">
             <div class="content-item">
+                <RouterLink class="card-back-link" :to="{ name: 'User_Library' }">
+                    <i class="bx bx-chevron-left" aria-hidden="true"></i>
+                    {{ $t("detail_QS.other.library") }}
+                </RouterLink>
                 <div class="content-item-title">
                     <div>
                         <span>{{ $t("search_QS.title") }}</span>
@@ -328,7 +320,11 @@ onMounted(async () => {
                 <div class="content-item-title">
                     <div>
                         <span>
-                            {{ $t("search_QS.other.result_title", { number: pageParams.totalCount }) }}
+                            {{
+                                $t("search_QS.other.result_title", {
+                                    number: pageParams.totalCount,
+                                })
+                            }}
                         </span>
                     </div>
                 </div>
@@ -356,7 +352,12 @@ onMounted(async () => {
                                 <div class="quiz-item-info quiz-info-detail">
                                     <div class="quiz-item-questions">
                                         <i class="bx bx-message-square-edit bx-rotate-270"></i>
-                                        {{ $t("dashboards.list_items.quiz.questions", item.totalQuestionCount) }}
+                                        {{
+                                            $t(
+                                                "dashboards.list_items.quiz.questions",
+                                                item.totalQuestionCount,
+                                            )
+                                        }}
                                     </div>
                                     <div class="quiz-item-created-by">
                                         {{ $t("class_question_set.other.created_by") }}
@@ -412,23 +413,6 @@ onMounted(async () => {
 <style scoped>
 .page-container {
     height: 100vh;
-}
-
-.navigator-back-link {
-    margin-left: 30px;
-    color: var(--text-color);
-    text-decoration: none;
-    font-size: 16px;
-}
-
-.navigator-back-link i {
-    font-size: 24px;
-    transform: translateY(1px);
-    transition: all 0.2s ease-in-out;
-}
-
-.navigator-back-link:hover i {
-    transform: translate(-3px, 1px);
 }
 
 .content-item {

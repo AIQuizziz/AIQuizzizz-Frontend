@@ -281,32 +281,30 @@ onMounted(async () => {
 </script>
 <template>
     <div v-if="pageReady" class="page-container">
-        <div class="title-container">
-            <div class="breadcrumb-container">
-                <ul>
-                    <li class="title-breadcrumb-item">
-                        <RouterLink :to="{ name: 'User_Class' }">
-                            <span>{{ $t("class_index.title") }}</span> <br />
-                        </RouterLink>
-                        <i class="bx bx-chevron-right"></i>
-                    </li>
-                    <li class="title-breadcrumb-item">
-                        <RouterLink
-                            :to="{
-                                name: 'User_Class_Exam',
-                                params: { id: classId },
-                            }"
-                            class="breadcrumb-item-class"
-                        >
-                            <span> {{ classData.name }} </span>
-                            <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                        </RouterLink>
-                    </li>
-                </ul>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item">
+                <nav class="breadcrumb-container card-breadcrumb">
+                    <ul>
+                        <li class="title-breadcrumb-item">
+                            <RouterLink :to="{ name: 'User_Class' }">
+                                <span>{{ $t("class_index.title") }}</span> <br />
+                            </RouterLink>
+                            <i class="bx bx-chevron-right"></i>
+                        </li>
+                        <li class="title-breadcrumb-item">
+                            <RouterLink
+                                :to="{
+                                    name: 'User_Class_Exam',
+                                    params: { id: classId },
+                                }"
+                                class="breadcrumb-item-class"
+                            >
+                                <span> {{ classData.name }} </span>
+                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
+                            </RouterLink>
+                        </li>
+                    </ul>
+                </nav>
                 <div class="content-item-title">
                     <div>
                         <span>{{ $t("exam_result.test_name", { name: testData.name }) }}</span>
@@ -389,7 +387,9 @@ onMounted(async () => {
                         <a-col :span="11" class="d-flex justify-content-between test-info-item">
                             <span>{{ $t("exam_result.passing_score") }}</span>
                             <span>
-                                {{ formatScore(testData.totalScore * (testData.passingScore / 100)) }}
+                                {{
+                                    formatScore(testData.totalScore * (testData.passingScore / 100))
+                                }}
                                 ({{ testData.passingScore }}%)
                             </span>
                         </a-col>

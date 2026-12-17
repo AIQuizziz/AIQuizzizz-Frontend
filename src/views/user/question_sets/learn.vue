@@ -57,6 +57,23 @@ const quiz = ref<LearnQuizModel>({
 const { byId: feedbackById, load: loadFeedback, set: setFeedback } = useQuestionFeedback();
 
 const questionSetId = ref(route.params.id);
+
+// nút quay lại: về trang chi tiết bộ (giữ ?folder= nếu mở từ thư mục). Vừa đi từ chính trang đó tới thì lùi lịch sử
+// để không chồng thêm một mục; mở thẳng bằng link thì đi tới trang chi tiết (trước đây luôn về Thư viện)
+const fromFolderId =
+    typeof route.query.folder === "string" && route.query.folder ? route.query.folder : null;
+const detailLink = computed(() => ({
+    name: "User_QuestionSet_Detail",
+    params: { id: questionSetId.value.toString() },
+    query: fromFolderId ? { folder: fromFolderId } : {},
+}));
+const detailHref = computed(() => router.resolve(detailLink.value).href);
+const onGoBack = () => {
+    const back = window.history.state?.back;
+    const detailPath = router.resolve(detailLink.value).path;
+    if (typeof back === "string" && back.split("?")[0] === detailPath) router.back();
+    else router.push(detailLink.value);
+};
 const loading = ref(false);
 const isAllowed = ref(true);
 const getQuizData = async () => {
@@ -741,7 +758,11 @@ const onRedirectToSubcription = () => {
 };
 
 const onRedirectToTest = () => {
-    router.push({ name: "User_QuestionSet_Test", params: { id: questionSetId.value } });
+    router.push({
+        name: "User_QuestionSet_Test",
+        params: { id: questionSetId.value.toString() },
+        query: fromFolderId ? { folder: fromFolderId } : {},
+    });
 };
 
 const onRedirectToLibrary = () => {
@@ -763,9 +784,13 @@ onMounted(async () => {
         <div class="title-container">
             <a-row class="w-100 d-flex align-items-center">
                 <a-col :span="1">
-                    <RouterLink :to="{ name: 'User_Library' }">
+                    <a
+                        :href="detailHref"
+                        :aria-label="$t('review.buttons.back')"
+                        @click.prevent="onGoBack"
+                    >
                         <i class="bx bx-chevron-left navigator-back-button"></i>
-                    </RouterLink>
+                    </a>
                 </a-col>
                 <a-col class="main-title" :span="23">
                     <span>{{ quiz.title }}</span> <br />
@@ -1088,7 +1113,9 @@ onMounted(async () => {
                                             {{ $t("learn_QS.instructions.short_text_answer") }}
                                             <span>
                                                 <RichContent
-                                                    :content="currentQuestion.questionData.shortText"
+                                                    :content="
+                                                        currentQuestion.questionData.shortText
+                                                    "
                                                     :format="currentQuestion.textFormat"
                                                     inline
                                                 />
@@ -1319,7 +1346,10 @@ onMounted(async () => {
                                                                 </a-popconfirm>
                                                             </div>
                                                         </div>
-                                                        <div class="comment-content" v-text="childComment.content"></div>
+                                                        <div
+                                                            class="comment-content"
+                                                            v-text="childComment.content"
+                                                        ></div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1405,9 +1435,13 @@ onMounted(async () => {
             <div class="title-container">
                 <a-row class="w-100 d-flex align-items-center">
                     <a-col :span="1">
-                        <RouterLink :to="{ name: 'User_Library' }">
+                        <a
+                            :href="detailHref"
+                            :aria-label="$t('review.buttons.back')"
+                            @click.prevent="onGoBack"
+                        >
                             <i class="bx bx-chevron-left navigator-back-button"></i>
-                        </RouterLink>
+                        </a>
                     </a-col>
                     <a-col class="main-title" :span="23">
                         <span> {{ quiz.title }}</span> <br />

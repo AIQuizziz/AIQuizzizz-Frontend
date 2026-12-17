@@ -6,6 +6,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Changed — Tiêu đề trang nằm trong khung chính; nút quay lại ở Học/Kiểm tra
+- Bỏ phần tiêu đề nằm ngoài khung (`.title-container`) ở các trang: Tổng quan (tiêu đề + ô tìm kiếm thành một khung), Lịch, Cài đặt (bỏ tiêu đề lặp, còn thanh tab), Tìm kiếm bộ câu hỏi, Quản lý tài khoản, Quản lý gói (tiêu đề + nút tạo gói + thống kê trong một khung). Chi tiết thư mục: đường dẫn và các nút (số thẻ, Ôn tập, Chia sẻ, Thêm bộ, ⋯) là dòng đầu của khung đầu tiên, phần thư mục con nằm dưới đường kẻ trong cùng khung. Bốn trang lớp học (bài kiểm tra, thư viện quiz, thành viên, kết quả): breadcrumb thành dòng nhỏ chữ xám ở đầu khung (`.card-breadcrumb`). Chi tiết bộ câu hỏi và Tìm kiếm: link "‹ Thư viện / ‹ Thư mục" nằm ở góc trên khung (`.card-back-link`, dùng chung trong `ui-refresh.css`). Màn Học, Kiểm tra, Ôn tập, làm bài thi giữ thanh tiêu đề vì đó là thanh công cụ của chế độ tập trung.
+- Nút quay lại ở màn Học và Kiểm tra: trước luôn về Thư viện, nay về trang chi tiết bộ (lùi lịch sử nếu vừa đi từ trang đó, giữ `?folder=` nếu mở từ thư mục, nên quay lại đúng thư mục). Chi tiết bộ chuyền `?folder=` sang Học/Kiểm tra; chuyển qua lại giữa Học và Kiểm tra cũng giữ nó.
+
 ### Added — Tab "Người học" trong chi tiết bộ câu hỏi
 - Người sửa được bộ (chủ bộ hoặc người được chia sẻ quyền sửa) thấy thêm tab "Người học (n)" cạnh tab "Câu hỏi": mỗi người một dòng gồm tên, tiến độ Học (`x/y` kèm thanh tiến độ), tiến độ Ôn tập (`x/y thẻ · n đến hạn`) và hoạt động gần nhất, người xem được gắn "(bạn)". Không hiện email: tên trống thì hiện "Người dùng". Từ 768px trở lên là bảng 4 cột, hẹp hơn là mỗi người một thẻ dọc. Dữ liệu tải lần đầu khi mở tab (`QuestionSetLearners`, `ApiQuestionSet.GetLearners`); người không có quyền sửa không thấy thanh tab, trang như cũ. Thanh tab dùng màu chủ đạo của app (biến CSS) cả sáng/tối, panel có `role="tabpanel"`; tải lỗi thì có nút "Thử lại".
 
