@@ -6,6 +6,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi lại trong file n�
 
 ## [Unreleased] - 2026-10-02
 
+### Added — Tab "Người học" trong chi tiết bộ câu hỏi
+- Người sửa được bộ (chủ bộ hoặc người được chia sẻ quyền sửa) thấy thêm tab "Người học (n)" cạnh tab "Câu hỏi": mỗi người một dòng gồm tên, tiến độ Học (`x/y` kèm thanh tiến độ), tiến độ Ôn tập (`x/y thẻ · n đến hạn`) và hoạt động gần nhất, người xem được gắn "(bạn)". Không hiện email: tên trống thì hiện "Người dùng". Từ 768px trở lên là bảng 4 cột, hẹp hơn là mỗi người một thẻ dọc. Dữ liệu tải lần đầu khi mở tab (`QuestionSetLearners`, `ApiQuestionSet.GetLearners`); người không có quyền sửa không thấy thanh tab, trang như cũ.
+
 ### Added — Hoãn, tạm ngưng thẻ và báo leech khi ôn tập
 - Phiên ôn: hai nút "Hoãn đến mai" (phím `-`) và "Tạm ngưng" (phím `@`) cạnh 👍/👎. Bấm thì thẻ rời hàng đợi, số đếm giảm và hiện thông báo có nút "Hoàn tác" (đưa thẻ trở lại đầu hàng đợi). Lỗi thì giữ nguyên thẻ. Dòng gợi ý phím tắt được cập nhật.
 - Chấm một thẻ chạm ngưỡng leech thì hiện cảnh báo "Thẻ này bạn đã quên n lần"; nếu thẻ bị tạm ngưng theo cài đặt thì thêm "và đã được tạm ngưng" và thẻ không quay lại trong phiên.
