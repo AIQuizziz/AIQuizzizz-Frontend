@@ -4,9 +4,9 @@ import { useI18n } from "vue-i18n";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 
-// Ô thư mục dùng chung cho trang danh sách thư mục và mục "Thư mục con".
-// Mọi ô cùng một khung (tên, dòng đường dẫn nếu có, dòng ôn tập cao cố định) để các ô trong lưới thẳng hàng
-// dù ô nào có nút Ôn tập, ô nào không.
+// Hàng thư mục dùng chung cho trang danh sách thư mục và mục "Thư mục con" (dạng danh sách, mỗi thư mục một hàng):
+// biểu tượng | tên + đường dẫn (hiện đủ, xuống dòng nếu dài) | số thẻ + Ôn tập + hạn mức ở bên phải.
+// Điện thoại: nhóm ôn tập xuống dòng dưới tên.
 const props = defineProps<{
     name: string;
     path?: string;
@@ -16,7 +16,6 @@ const emit = defineEmits<{ open: []; review: []; limits: [] }>();
 const { t } = useI18n();
 
 const canReview = computed(() => !!props.counts && props.counts.new + props.counts.due > 0);
-// ô hẹp có thể cắt số đếm bằng "…": tooltip giữ đủ thông tin
 const countsTitle = computed(() =>
     canReview.value
         ? t("review.badge.counts", { new: props.counts!.new, due: props.counts!.due })
@@ -36,8 +35,10 @@ const countsTitle = computed(() =>
             <div class="folder-tile-icon-body"></div>
         </div>
         <div class="folder-tile-body">
-            <div class="folder-tile-name" :title="name">{{ name }}</div>
-            <div v-if="path" class="folder-tile-path" :title="path">{{ path }}</div>
+            <div class="folder-tile-text">
+                <div class="folder-tile-name">{{ name }}</div>
+                <div v-if="path" class="folder-tile-path">{{ path }}</div>
+            </div>
             <div class="folder-tile-review">
                 <span class="folder-tile-counts" :title="countsTitle">
                     <ReviewCountBadge v-if="counts" :counts="counts" />
@@ -69,11 +70,10 @@ const countsTitle = computed(() =>
 <style scoped>
 .folder-tile {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 12px;
-    height: 100%;
     min-width: 0;
-    padding: 12px 14px;
+    padding: 10px 14px;
     background-color: var(--content-item-background-color);
     border: 1px solid var(--content-item-border-color);
     border-radius: var(--ui-r-md);
@@ -90,9 +90,8 @@ const countsTitle = computed(() =>
 .folder-tile-icon {
     position: relative;
     flex: none;
-    width: 44px;
-    height: 32px;
-    margin-top: 2px;
+    width: 40px;
+    height: 30px;
     overflow: hidden;
     border-radius: var(--ui-r-xs);
 }
@@ -119,40 +118,34 @@ const countsTitle = computed(() =>
     flex: 1;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+}
+.folder-tile-text {
+    flex: 1 1 220px;
+    min-width: 0;
 }
 .folder-tile-name {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
     overflow-wrap: anywhere;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     line-height: 1.4;
 }
 .folder-tile-path {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-size: 12px;
     color: var(--c-text-muted);
 }
 
-/* số đếm + nút trên MỘT dòng cao cố định: số đếm dài thì cắt "…", không đẩy nút xuống dòng */
 .folder-tile-review {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 8px;
-    min-height: 24px;
+    min-height: 32px;
 }
 .folder-tile-counts {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
 }
 .folder-tile-counts :deep(.review-count-badge) {
@@ -165,21 +158,26 @@ const countsTitle = computed(() =>
 }
 .folder-tile-limits-btn {
     flex: none;
-    margin-left: auto;
     color: var(--c-text-muted);
 }
 .folder-tile-limits-btn:hover {
     color: var(--main-color);
 }
 
-/* điện thoại: nút cao 36px (responsive.css) nên nút hạn mức thành ô vuông có viền cùng cỡ nút Ôn tập,
-   không lơ lửng thành icon trơn cạnh nút có viền */
+/* điện thoại: nhóm ôn tập chiếm cả hàng dưới tên (số thẻ bên trái, nút bên phải); nút cao 36px (responsive.css)
+   nên nút hạn mức thành ô vuông có viền cùng cỡ nút Ôn tập */
 @media (max-width: 575.98px) {
     .folder-tile {
-        align-items: center;
+        align-items: flex-start;
     }
     .folder-tile-review {
+        flex: 1 1 100%;
         min-height: 36px;
+    }
+    .folder-tile-counts {
+        flex: 1;
+        min-width: 0;
+        white-space: normal;
     }
     .folder-tile-limits-btn {
         width: 36px;
