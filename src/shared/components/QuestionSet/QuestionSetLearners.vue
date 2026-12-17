@@ -21,7 +21,9 @@ const percentOf = (done: number): number =>
 
 const formatActivity = (iso: string): string => dayjs(iso).format("DD/MM/YYYY HH:mm");
 
-onMounted(async () => {
+const load = async () => {
+    loading.value = true;
+    failed.value = false;
     try {
         const result = await ApiQuestionSet.GetLearners(props.questionSetId);
         if (result.data.success) {
@@ -36,13 +38,20 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
-});
+};
+
+onMounted(load);
 </script>
 
 <template>
     <div class="question-set-learners">
         <a-skeleton v-if="loading" active />
-        <p v-else-if="failed" class="learners-message">{{ t("detail_QS.learners.load_failed") }}</p>
+        <div v-else-if="failed" class="learners-message">
+            <p>{{ t("detail_QS.learners.load_failed") }}</p>
+            <a-button class="learners-retry" size="small" @click="load">
+                {{ t("detail_QS.learners.retry") }}
+            </a-button>
+        </div>
         <p v-else-if="data.learners.length === 0" class="learners-message">
             {{ t("detail_QS.learners.empty") }}
         </p>
@@ -91,7 +100,8 @@ onMounted(async () => {
                                 })
                             }}
                         </span>
-                        <span class="learner-due">
+                        <span class="learner-sep" aria-hidden="true">{{ " · " }}</span>
+                        <span class="learner-due" :class="{ 'is-due': learner.reviewDue > 0 }">
                             {{ t("detail_QS.learners.review_due", { due: learner.reviewDue }) }}
                         </span>
                     </span>
@@ -114,6 +124,10 @@ onMounted(async () => {
     margin: 24px 0;
     text-align: center;
     color: var(--c-text-muted);
+}
+
+.learners-message p {
+    margin: 0 0 8px;
 }
 
 .learner-head,
@@ -187,13 +201,18 @@ onMounted(async () => {
 }
 
 .learner-due,
+.learner-sep,
 .learner-cell-activity .learner-cell-value {
     color: var(--c-text-muted);
 }
 
+.learner-due.is-due {
+    color: var(--main-color);
+}
+
+/* "x/y thẻ · n đến hạn" chảy như một câu và tự xuống dòng khi hẹp */
 .learner-cell-review .learner-cell-value {
-    flex-wrap: wrap;
-    gap: 2px 10px;
+    display: block;
 }
 
 @media (max-width: 767.98px) {

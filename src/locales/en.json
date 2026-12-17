@@ -777,6 +777,7 @@
             "unnamed": "User",
             "you": "(you)",
             "empty": "No one has studied this set yet",
+            "retry": "Retry",
             "load_failed": "Could not load the learners",
             "col_learner": "Learner",
             "col_learn": "Learn",
@@ -800,6 +801,7 @@
             "created_by": "Created by {username}",
             "reviews": "reviews",
             "questions": "Questions ({number})",
+            "questions_tab": "Questions",
             "no_questions_found": "No questions found"
         },
         "modal": {

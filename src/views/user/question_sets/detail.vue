@@ -660,17 +660,20 @@ onMounted(async () => {
         </div>
         <a-tabs
             v-if="permission.canEdit"
+            id="detail-tabs"
             class="detail-tabs"
             :active-key="activeTab"
             @change="onTabChange"
         >
-            <a-tab-pane
-                key="questions"
-                :tab="t('detail_QS.other.questions', { number: quiz_questions.length })"
-            />
+            <a-tab-pane key="questions" :tab="t('detail_QS.other.questions_tab')" />
             <a-tab-pane key="learners" :tab="learnersTabLabel" />
         </a-tabs>
-        <div v-show="activeTab === 'questions'" class="content-item">
+        <div
+            v-show="activeTab === 'questions'"
+            class="content-item"
+            :role="permission.canEdit ? 'tabpanel' : undefined"
+            :aria-labelledby="permission.canEdit ? 'detail-tabs-tab-questions' : undefined"
+        >
             <div class="content-item-title list-title">
                 <div>
                     <span>
@@ -953,6 +956,8 @@ onMounted(async () => {
             v-if="permission.canEdit && learnersOpened"
             v-show="activeTab === 'learners'"
             class="content-item"
+            role="tabpanel"
+            aria-labelledby="detail-tabs-tab-learners"
         >
             <QuestionSetLearners
                 :question-set-id="quiz.id"
@@ -1035,6 +1040,32 @@ onMounted(async () => {
 
 .detail-tabs :deep(.ant-tabs-nav) {
     margin-bottom: 0;
+}
+
+/* panel rỗng của a-tabs chỉ để dựng thanh tab: ẩn khỏi cây trợ năng, nội dung thật nằm ở các khung
+   .content-item có role="tabpanel" bên dưới */
+.detail-tabs :deep(.ant-tabs-content-holder) {
+    display: none;
+}
+
+/* màu thanh tab chỉ dùng biến CSS (antd chèn :where(.css-xxx).ant-tabs ... nên cần độ ưu tiên cao hơn) */
+.detail-tabs :deep(.ant-tabs-tab .ant-tabs-tab-btn) {
+    color: var(--c-text-muted);
+}
+
+.detail-tabs :deep(.ant-tabs-tab:hover .ant-tabs-tab-btn),
+.detail-tabs :deep(.ant-tabs-tab .ant-tabs-tab-btn:focus),
+.detail-tabs :deep(.ant-tabs-tab .ant-tabs-tab-btn:active),
+.detail-tabs :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--main-color);
+}
+
+.detail-tabs :deep(.ant-tabs-ink-bar) {
+    background: var(--main-color);
+}
+
+.detail-tabs :deep(.ant-tabs-nav)::before {
+    border-bottom: 1px solid var(--content-item-border-color);
 }
 
 /* sau thanh tab, khung nào đang hiện cũng cách thanh tab một khoảng như nhau */

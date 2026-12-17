@@ -34,6 +34,7 @@ const render = async (locale = "vn") => {
                     template: "<div class='progress' :data-percent='percent' />",
                 },
                 "a-skeleton": { template: "<div class='skeleton' />" },
+                "a-button": { template: "<button><slot /></button>" },
             },
         },
     });
@@ -52,7 +53,10 @@ describe("QuestionSetLearners", () => {
         expect(row.text()).toContain("b.learner");
         expect(row.find(".learner-cell-learn").text()).toContain("2/4");
         expect(row.find(".learner-cell-review").text()).toContain("2/4");
-        expect(row.find(".learner-cell-review").text()).toContain("1 đến hạn");
+        expect(row.find(".learner-cell-review .learner-cell-value").text()).toBe(
+            "2/4 thẻ · 1 đến hạn",
+        );
+        expect(row.find(".learner-due").classes()).toContain("is-due");
         expect(row.find(".progress").attributes("data-percent")).toBe("50");
     });
 
@@ -83,6 +87,27 @@ describe("QuestionSetLearners", () => {
         expect(row.find(".learner-cell-learn").text()).toContain("0/0");
     });
 
+    it("không còn thẻ đến hạn: phần đến hạn không được tô màu nhấn", async () => {
+        respond([learner({ reviewDue: 0 })]);
+        const row = (await render()).find(".learner-row");
+        expect(row.find(".learner-due").classes()).not.toContain("is-due");
+    });
+
+    it("tải lỗi: hiện thông báo, không phát loaded, bấm Thử lại thì gọi API lại", async () => {
+        vi.mocked(ApiQuestionSet.GetLearners).mockRejectedValueOnce(new Error("500"));
+        const wrapper = await render();
+        expect(wrapper.text()).toContain("Không tải được danh sách người học");
+        expect(wrapper.find(".learner-row").exists()).toBe(false);
+        expect(wrapper.emitted("loaded")).toBeUndefined();
+
+        respond([learner()]);
+        await wrapper.find(".learners-retry").trigger("click");
+        await flushPromises();
+        expect(ApiQuestionSet.GetLearners).toHaveBeenCalledTimes(2);
+        expect(wrapper.find(".learner-row").exists()).toBe(true);
+        expect(wrapper.emitted("loaded")).toEqual([[1]]);
+    });
+
     it("phát loaded với số người", async () => {
         respond([learner(), learner({ displayName: "c" })]);
         const wrapper = await render();
@@ -99,6 +124,7 @@ describe("QuestionSetLearners", () => {
                 stubs: {
                     "a-skeleton": { template: "<div class='skeleton' />" },
                     "a-progress": true,
+                    "a-button": true,
                 },
             },
         });
