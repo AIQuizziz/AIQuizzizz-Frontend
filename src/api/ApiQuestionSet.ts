@@ -17,6 +17,7 @@ const END_POINTS = {
     GET_ALL_BY_LIMIT: "QuestionSet/SharedOrOwned",
     DELETE: "QuestionSet/{questionSetId}",
     GET_PERMISSION: "QuestionSet/{questionSetId}/Permissions",
+    GET_LEARNERS: "QuestionSet/{questionSetId}/Learners",
     TEST_QUESTION: "QuestionSet/{questionSetId}/Test",
     GET_SHARING: "QuestionSet/{questionSetId}/Sharing",
     UPDATE_SHARING: "QuestionSet/{questionSetId}/Sharing",
@@ -104,6 +105,11 @@ class ApiQuestionSet {
 
     GetPermissions = async (questionSetId: string) => {
         const url = END_POINTS.GET_PERMISSION.replace("{questionSetId}", questionSetId);
+        return await Api.get(url);
+    };
+
+    GetLearners = async (questionSetId: string) => {
+        const url = END_POINTS.GET_LEARNERS.replace("{questionSetId}", questionSetId);
         return await Api.get(url);
     };
 

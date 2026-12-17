@@ -772,6 +772,20 @@
         }
     },
     "detail_QS": {
+        "learners": {
+            "tab": "Người học",
+            "unnamed": "Người dùng",
+            "you": "(bạn)",
+            "empty": "Chưa có ai học bộ này",
+            "retry": "Thử lại",
+            "load_failed": "Không tải được danh sách người học",
+            "col_learner": "Người học",
+            "col_learn": "Học",
+            "col_review": "Ôn tập",
+            "col_activity": "Hoạt động",
+            "review_cards": "{started}/{total} thẻ",
+            "review_due": "{due} đến hạn"
+        },
         "buttons": {
             "share_quiz": "Chia sẻ",
             "share_class": "Thêm vào lớp",
@@ -787,6 +801,7 @@
             "created_by": "Tạo bởi {username}",
             "reviews": "đánh giá",
             "questions": "Câu hỏi ({number})",
+            "questions_tab": "Câu hỏi",
             "no_questions_found": "Không tìm thấy câu hỏi nào"
         },
         "modal": {

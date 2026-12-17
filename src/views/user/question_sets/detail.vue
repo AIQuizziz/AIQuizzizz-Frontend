@@ -22,6 +22,7 @@ import Validator from "@/services/Validator";
 import ApiReview from "@/api/ApiReview";
 import ReviewCountBadge from "@/shared/components/Review/ReviewCountBadge.vue";
 import ReviewLimitModal from "@/shared/components/Review/ReviewLimitModal.vue";
+import QuestionSetLearners from "@/shared/components/QuestionSet/QuestionSetLearners.vue";
 import type { ReviewCountItem } from "@/models/response/review/review";
 import QuestionFeedback from "@/shared/components/Questions/QuestionFeedback.vue";
 import { useQuestionFeedback } from "@/shared/composables/useQuestionFeedback";
@@ -286,6 +287,22 @@ const getPermission = async () => {
         permission.value = result.data.data;
     }
 };
+//#endregion
+
+//#region tab người học
+// tab chỉ có khi có quyền sửa; nội dung tải lười, lần đầu mở tab mới gọi API
+const activeTab = ref<"questions" | "learners">("questions");
+const learnersOpened = ref(false);
+const learnersCount = ref<number | null>(null);
+const onTabChange = (key: string | number) => {
+    activeTab.value = key === "learners" ? "learners" : "questions";
+    if (activeTab.value === "learners") learnersOpened.value = true;
+};
+const learnersTabLabel = computed(() =>
+    learnersCount.value === null
+        ? t("detail_QS.learners.tab")
+        : `${t("detail_QS.learners.tab")} (${learnersCount.value})`,
+);
 //#endregion
 
 //#region question feedback
@@ -641,7 +658,22 @@ onMounted(async () => {
                 </div>
             </div>
         </div>
-        <div class="content-item">
+        <a-tabs
+            v-if="permission.canEdit"
+            id="detail-tabs"
+            class="detail-tabs"
+            :active-key="activeTab"
+            @change="onTabChange"
+        >
+            <a-tab-pane key="questions" :tab="t('detail_QS.other.questions_tab')" />
+            <a-tab-pane key="learners" :tab="learnersTabLabel" />
+        </a-tabs>
+        <div
+            v-show="activeTab === 'questions'"
+            class="content-item"
+            :role="permission.canEdit ? 'tabpanel' : undefined"
+            :aria-labelledby="permission.canEdit ? 'detail-tabs-tab-questions' : undefined"
+        >
             <div class="content-item-title list-title">
                 <div>
                     <span>
@@ -920,6 +952,18 @@ onMounted(async () => {
                 <i class="bx bx-up-arrow-alt"></i>
             </a>
         </div>
+        <div
+            v-if="permission.canEdit && learnersOpened"
+            v-show="activeTab === 'learners'"
+            class="content-item"
+            role="tabpanel"
+            aria-labelledby="detail-tabs-tab-learners"
+        >
+            <QuestionSetLearners
+                :question-set-id="quiz.id"
+                @loaded="(count: number) => (learnersCount = count)"
+            />
+        </div>
     </div>
 
     <ShareModal
@@ -986,6 +1030,47 @@ onMounted(async () => {
 
 .content-item + .content-item {
     margin-top: 16px;
+}
+
+/* thanh tab Câu hỏi / Người học căn theo lề của các khung .content-item */
+.detail-tabs {
+    width: calc(100% - 60px);
+    margin: 16px 8px 0 30px;
+}
+
+.detail-tabs :deep(.ant-tabs-nav) {
+    margin-bottom: 0;
+}
+
+/* panel rỗng của a-tabs chỉ để dựng thanh tab: ẩn khỏi cây trợ năng, nội dung thật nằm ở các khung
+   .content-item có role="tabpanel" bên dưới */
+.detail-tabs :deep(.ant-tabs-content-holder) {
+    display: none;
+}
+
+/* màu thanh tab chỉ dùng biến CSS (antd chèn :where(.css-xxx).ant-tabs ... nên cần độ ưu tiên cao hơn) */
+.detail-tabs :deep(.ant-tabs-tab .ant-tabs-tab-btn) {
+    color: var(--c-text-muted);
+}
+
+.detail-tabs :deep(.ant-tabs-tab:hover .ant-tabs-tab-btn),
+.detail-tabs :deep(.ant-tabs-tab .ant-tabs-tab-btn:focus),
+.detail-tabs :deep(.ant-tabs-tab .ant-tabs-tab-btn:active),
+.detail-tabs :deep(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
+    color: var(--main-color);
+}
+
+.detail-tabs :deep(.ant-tabs-ink-bar) {
+    background: var(--main-color);
+}
+
+.detail-tabs :deep(.ant-tabs-nav)::before {
+    border-bottom: 1px solid var(--content-item-border-color);
+}
+
+/* sau thanh tab, khung nào đang hiện cũng cách thanh tab một khoảng như nhau */
+.detail-tabs ~ .content-item {
+    margin-top: 8px;
 }
 
 .navigator-back-link {
