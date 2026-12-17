@@ -822,12 +822,13 @@ a.folder-path-item:hover {
     color: var(--c-text-muted);
 }
 
-/* ô thư mục con: cùng kiểu với trang danh sách thư mục */
+/* thư mục con: cùng kiểu danh sách với trang danh sách thư mục */
 .folder-container {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    /* dạng danh sách: mỗi thư mục một hàng (lưới nhiều cột cắt mất tên dài và số thẻ) */
+    grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: min-content;
-    gap: 12px;
+    gap: 8px;
     align-content: start;
     height: auto;
 }
