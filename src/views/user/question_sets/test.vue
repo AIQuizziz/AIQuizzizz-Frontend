@@ -155,6 +155,23 @@ const onCreateNewTest = async () => {
 
 //#region init data
 const questionSetId = ref<string>(route.params.id.toString());
+
+// nút quay lại: về trang chi tiết bộ (giữ ?folder= nếu mở từ thư mục). Vừa đi từ chính trang đó tới thì lùi lịch sử
+// để không chồng thêm một mục; mở thẳng bằng link thì đi tới trang chi tiết (trước đây luôn về Thư viện)
+const fromFolderId =
+    typeof route.query.folder === "string" && route.query.folder ? route.query.folder : null;
+const detailLink = computed(() => ({
+    name: "User_QuestionSet_Detail",
+    params: { id: questionSetId.value.toString() },
+    query: fromFolderId ? { folder: fromFolderId } : {},
+}));
+const detailHref = computed(() => router.resolve(detailLink.value).href);
+const onGoBack = () => {
+    const back = window.history.state?.back;
+    const detailPath = router.resolve(detailLink.value).path;
+    if (typeof back === "string" && back.split("?")[0] === detailPath) router.back();
+    else router.push(detailLink.value);
+};
 const loading = ref(false);
 const isAllowed = ref(true);
 const quizTypes = ref<string[]>([]);
@@ -965,7 +982,11 @@ const onNewTest = async () => {
 };
 
 const onRedirectToLearn = () => {
-    router.push({ name: "User_QuestionSet_Learn", params: { id: questionSetId.value } });
+    router.push({
+        name: "User_QuestionSet_Learn",
+        params: { id: questionSetId.value },
+        query: fromFolderId ? { folder: fromFolderId } : {},
+    });
 };
 
 const onRetest = () => {
@@ -990,19 +1011,16 @@ const maxSelectableQuestions = computed(() => {
     return settingFormState.questionTypes.reduce((sum, type) => sum + (counts[type] ?? 0), 0);
 });
 
-watch(
-    [() => settingFormState.numberOfQuestion, maxSelectableQuestions],
-    () => {
-        const max = maxSelectableQuestions.value;
-        if (max <= 0) return;
+watch([() => settingFormState.numberOfQuestion, maxSelectableQuestions], () => {
+    const max = maxSelectableQuestions.value;
+    if (max <= 0) return;
 
-        if (settingFormState.numberOfQuestion > max) {
-            settingFormState.numberOfQuestion = max;
-        } else if (settingFormState.numberOfQuestion < 1) {
-            settingFormState.numberOfQuestion = 1;
-        }
-    },
-);
+    if (settingFormState.numberOfQuestion > max) {
+        settingFormState.numberOfQuestion = max;
+    } else if (settingFormState.numberOfQuestion < 1) {
+        settingFormState.numberOfQuestion = 1;
+    }
+});
 
 onMounted(async () => {
     let session_settings = sessionStorage.getItem("test_settings");
@@ -1040,9 +1058,13 @@ onMounted(async () => {
             <div class="title-container title-container-header">
                 <a-row class="w-100 d-flex align-items-center">
                     <a-col :span="1">
-                        <RouterLink :to="{ name: 'User_Library' }">
+                        <a
+                            :href="detailHref"
+                            :aria-label="$t('review.buttons.back')"
+                            @click.prevent="onGoBack"
+                        >
                             <i class="bx bx-chevron-left navigator-back-button"></i>
-                        </RouterLink>
+                        </a>
                     </a-col>
                     <a-col class="main-title" :span="22">
                         <span> {{ quiz.title }}</span> <br />

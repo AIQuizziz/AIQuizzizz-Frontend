@@ -327,55 +327,55 @@ const onDeletePlan = (plan: ManageSubscriptionPlanResp) => {
 </script>
 <template>
     <div class="page-container">
-        <!-- header title -->
-        <div class="title-container">
-            <div class="main-title">
-                <span>{{ t(`admin.manage_subscription.title`) }}</span>
-            </div>
-
-            <div v-if="canManagePlan" class="title-button-container">
-                <a-button
-                    type="primary"
-                    class="main-color-btn"
-                    style="gap: 5px"
-                    size="large"
-                    @click="modal_create_subscription_open = true"
-                >
-                    <i class="bx bx-plus"></i>
-                    {{ $t("admin.manage_subscription.create_new_sub") }}
-                </a-button>
-            </div>
-        </div>
-
         <div class="content">
-            <!-- statistic -->
-            <div class="stat-content">
-                <div class="stat-card">
-                    <div class="stat-title">
-                        <span> {{ t(`admin.manage_subscription.stat_card.total_subs`) }} </span>
-                        <span> {{ platform_ov?.users }}</span>
+            <div class="content-item">
+                <div class="content-item-title d-flex align-items-center">
+                    <div>
+                        <span>{{ t(`admin.manage_subscription.title`) }}</span>
+                    </div>
+                    <div v-if="canManagePlan" class="content-item-buttons sub-title-buttons">
+                        <a-button
+                            type="primary"
+                            class="main-color-btn content-item-button"
+                            style="gap: 5px"
+                            size="large"
+                            @click="modal_create_subscription_open = true"
+                        >
+                            <i class="bx bx-plus"></i>
+                            {{ $t("admin.manage_subscription.create_new_sub") }}
+                        </a-button>
                     </div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-title">
-                        <span> {{ t(`admin.manage_subscription.stat_card.monthly_rev`) }} </span>
-                        <span> {{ formatCurrency(platform_ov?.revenue) }} VND</span>
+                <!-- statistic -->
+                <div class="stat-content">
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <span> {{ t(`admin.manage_subscription.stat_card.total_subs`) }} </span>
+                            <span> {{ platform_ov?.users }}</span>
+                        </div>
                     </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-title">
-                        <span> {{ t(`admin.manage_subscription.stat_card.new_subs`) }} </span>
-                        <span> {{ platform_ov?.usersHavePlan }}</span>
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <span>
+                                {{ t(`admin.manage_subscription.stat_card.monthly_rev`) }}
+                            </span>
+                            <span> {{ formatCurrency(platform_ov?.revenue) }} VND</span>
+                        </div>
                     </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-title">
-                        <span> {{ t(`admin.manage_subscription.stat_card.class`) }} </span>
-                        <span> {{ platform_ov?.classes }}</span>
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <span> {{ t(`admin.manage_subscription.stat_card.new_subs`) }} </span>
+                            <span> {{ platform_ov?.usersHavePlan }}</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-title">
+                            <span> {{ t(`admin.manage_subscription.stat_card.class`) }} </span>
+                            <span> {{ platform_ov?.classes }}</span>
+                        </div>
                     </div>
                 </div>
             </div>
-
             <!-- plan comparison -->
             <div class="plan-comparison">
                 <div class="content-item">

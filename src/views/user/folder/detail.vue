@@ -157,24 +157,21 @@ const getData = async () => {
 // });
 
 // đổi query (lọc, lật trang) hoặc đổi thư mục (bấm vào thư mục con / đường dẫn) thì nạp lại
-watch(
-    [() => route.params.id, () => Object.keys(route.query).length],
-    ([newId], [oldId]) => {
-        if (route.name !== "User_Folder_Detail") return; // đang rời trang
-        const folderChanged = newId !== oldId;
-        if (folderChanged) {
-            folderData.value = { name: "", shareMode: "ViewOnly", path: [] };
-            subFolders.value = [];
-            review_counts.value = {};
-        }
-        pageParams.pageNumber = route.query.pageNumber || 1;
-        pageParams.pageSize = route.query.pageSize || 10;
-        pageParams.questionSetName = route.query.questionSetName?.toString() || "";
-        pageParams.statusFilter = !folderChanged;
+watch([() => route.params.id, () => Object.keys(route.query).length], ([newId], [oldId]) => {
+    if (route.name !== "User_Folder_Detail") return; // đang rời trang
+    const folderChanged = newId !== oldId;
+    if (folderChanged) {
+        folderData.value = { name: "", shareMode: "ViewOnly", path: [] };
+        subFolders.value = [];
+        review_counts.value = {};
+    }
+    pageParams.pageNumber = route.query.pageNumber || 1;
+    pageParams.pageSize = route.query.pageSize || 10;
+    pageParams.questionSetName = route.query.questionSetName?.toString() || "";
+    pageParams.statusFilter = !folderChanged;
 
-        getData();
-    },
-);
+    getData();
+});
 
 // //change when page change (pageParams)
 const onPaginationChange = (page: number, pageSize: number) => {
@@ -410,7 +407,9 @@ const onAddQuestionSet = async (questionSetId: string) => {
         // lỗi (đã có trong thư mục / không có quyền sửa bộ) đã hiện toast ở interceptor
         console.log("ERROR: add question set to folder", error);
     } finally {
-        pendingQuestionSetIds.value = pendingQuestionSetIds.value.filter((x) => x !== questionSetId);
+        pendingQuestionSetIds.value = pendingQuestionSetIds.value.filter(
+            (x) => x !== questionSetId,
+        );
     }
 };
 //#endregion
@@ -434,121 +433,124 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="main-title">
-                <nav class="folder-path" :aria-label="$t('folder_index.title')">
-                    <RouterLink class="folder-path-item" :to="{ name: 'User_Folder' }">
-                        {{ $t("folder_index.title") }}
-                    </RouterLink>
-                    <template v-for="(item, index) in folderData.path" :key="item.id">
-                        <span class="folder-path-sep" aria-hidden="true">›</span>
-                        <span
-                            v-if="index === folderData.path.length - 1"
-                            class="folder-path-item folder-path-current"
-                            aria-current="page"
-                        >
-                            {{ item.name }}
-                        </span>
-                        <RouterLink
-                            v-else
-                            class="folder-path-item"
-                            :to="{ name: 'User_Folder_Detail', params: { id: item.id } }"
-                        >
-                            {{ item.name }}
-                        </RouterLink>
-                    </template>
-                </nav>
-            </div>
-            <div class="title-button-container">
-                <ReviewCountBadge :counts="currentReviewCounts" />
-                <a-button
-                    v-if="currentReviewCounts && currentReviewCounts.new + currentReviewCounts.due > 0"
-                    type="primary"
-                    class="ms-3 main-color-btn"
-                    size="large"
-                    @click="onRedirectToReview()"
-                >
-                    <i class="me-2 bx bx-revision"></i>
-                    {{ $t("review.start") }}
-                </a-button>
-                <a-button
-                    v-if="canEdit"
-                    type="primary"
-                    class="ms-3 main-color-btn folder-share-btn"
-                    size="large"
-                    @click="onOpenShareModal"
-                >
-                    <i class="me-2 bx bx-share-alt"></i>
-                    {{ $t("folder_detail.buttons.share_folder") }}
-                </a-button>
-                <a-button
-                    v-if="canEdit"
-                    type="primary"
-                    class="ms-3 main-color-btn folder-add-btn"
-                    size="large"
-                    @click="onOpenAddQuestionSet"
-                >
-                    <i class="me-2 bx bx-plus"></i>
-                    {{ $t("folder_detail.buttons.add_question_set") }}
-                </a-button>
-                <a-dropdown :trigger="['click']" placement="bottomRight">
-                    <a-button
-                        class="ms-3 folder-more-btn"
-                        size="large"
-                        :aria-label="$t('folder_detail.buttons.more')"
-                    >
-                        <i class="bx bx-dots-horizontal-rounded"></i>
-                    </a-button>
-                    <template #overlay>
-                        <a-menu @click="onMenuClick">
-                            <a-menu-item key="review_limits">
-                                <i class="me-2 bx bx-slider-alt"></i>
-                                {{ $t("review_limits.open") }}
-                            </a-menu-item>
-                            <a-menu-item v-if="canEdit" key="rename">
-                                <i class="me-2 bx bx-edit"></i>
-                                {{ $t("folder_detail.menu.rename") }}
-                            </a-menu-item>
-                            <a-menu-item v-if="isOwner" key="move">
-                                <i class="me-2 bx bx-transfer"></i>
-                                {{ $t("folder_detail.menu.move") }}
-                            </a-menu-item>
-                            <a-menu-item v-if="isOwner" key="delete" danger>
-                                <i class="me-2 bx bx-trash-alt"></i>
-                                {{ $t("folder_detail.menu.delete") }}
-                            </a-menu-item>
-                        </a-menu>
-                    </template>
-                </a-dropdown>
-            </div>
-        </div>
         <div class="content">
-            <div v-if="canEdit || subFolders.length > 0" class="content-item mb-4">
-                <div class="content-item-title section-header">
-                    <span>{{ $t("folder_detail.sections.subfolders") }}</span>
-                    <a-button
-                        v-if="canEdit"
-                        class="subfolder-add-btn"
-                        @click="openCreateSubFolderModal"
-                    >
-                        <i class="bx bx-plus"></i>
-                        {{ $t("folder_detail.buttons.create_subfolder") }}
-                    </a-button>
+            <div class="content-item mb-4">
+                <div class="folder-head">
+                    <nav class="folder-path" :aria-label="$t('folder_index.title')">
+                        <RouterLink class="folder-path-item" :to="{ name: 'User_Folder' }">
+                            {{ $t("folder_index.title") }}
+                        </RouterLink>
+                        <template v-for="(item, index) in folderData.path" :key="item.id">
+                            <span class="folder-path-sep" aria-hidden="true">›</span>
+                            <span
+                                v-if="index === folderData.path.length - 1"
+                                class="folder-path-item folder-path-current"
+                                aria-current="page"
+                            >
+                                {{ item.name }}
+                            </span>
+                            <RouterLink
+                                v-else
+                                class="folder-path-item"
+                                :to="{ name: 'User_Folder_Detail', params: { id: item.id } }"
+                            >
+                                {{ item.name }}
+                            </RouterLink>
+                        </template>
+                    </nav>
+                    <div class="title-button-container">
+                        <ReviewCountBadge :counts="currentReviewCounts" />
+                        <a-button
+                            v-if="
+                                currentReviewCounts &&
+                                currentReviewCounts.new + currentReviewCounts.due > 0
+                            "
+                            type="primary"
+                            class="ms-3 main-color-btn"
+                            size="large"
+                            @click="onRedirectToReview()"
+                        >
+                            <i class="me-2 bx bx-revision"></i>
+                            {{ $t("review.start") }}
+                        </a-button>
+                        <a-button
+                            v-if="canEdit"
+                            type="primary"
+                            class="ms-3 main-color-btn folder-share-btn"
+                            size="large"
+                            @click="onOpenShareModal"
+                        >
+                            <i class="me-2 bx bx-share-alt"></i>
+                            {{ $t("folder_detail.buttons.share_folder") }}
+                        </a-button>
+                        <a-button
+                            v-if="canEdit"
+                            type="primary"
+                            class="ms-3 main-color-btn folder-add-btn"
+                            size="large"
+                            @click="onOpenAddQuestionSet"
+                        >
+                            <i class="me-2 bx bx-plus"></i>
+                            {{ $t("folder_detail.buttons.add_question_set") }}
+                        </a-button>
+                        <a-dropdown :trigger="['click']" placement="bottomRight">
+                            <a-button
+                                class="ms-3 folder-more-btn"
+                                size="large"
+                                :aria-label="$t('folder_detail.buttons.more')"
+                            >
+                                <i class="bx bx-dots-horizontal-rounded"></i>
+                            </a-button>
+                            <template #overlay>
+                                <a-menu @click="onMenuClick">
+                                    <a-menu-item key="review_limits">
+                                        <i class="me-2 bx bx-slider-alt"></i>
+                                        {{ $t("review_limits.open") }}
+                                    </a-menu-item>
+                                    <a-menu-item v-if="canEdit" key="rename">
+                                        <i class="me-2 bx bx-edit"></i>
+                                        {{ $t("folder_detail.menu.rename") }}
+                                    </a-menu-item>
+                                    <a-menu-item v-if="isOwner" key="move">
+                                        <i class="me-2 bx bx-transfer"></i>
+                                        {{ $t("folder_detail.menu.move") }}
+                                    </a-menu-item>
+                                    <a-menu-item v-if="isOwner" key="delete" danger>
+                                        <i class="me-2 bx bx-trash-alt"></i>
+                                        {{ $t("folder_detail.menu.delete") }}
+                                    </a-menu-item>
+                                </a-menu>
+                            </template>
+                        </a-dropdown>
+                    </div>
                 </div>
-                <div v-if="subFolders.length > 0" class="folder-container">
-                    <FolderTile
-                        v-for="folder in subFolders"
-                        :key="folder.folderTestId"
-                        :name="folder.name"
-                        :counts="review_counts[folder.folderTestId]"
-                        @open="onRedirectToSubFolder(folder.folderTestId)"
-                        @review="onRedirectToReview(folder.folderTestId)"
-                        @limits="onOpenLimits(folder.folderTestId, folder.name)"
-                    />
-                </div>
-                <div v-else-if="!loading" class="subfolder-empty">
-                    {{ $t("folder_detail.empty.no_subfolders") }}
-                </div>
+                <template v-if="canEdit || subFolders.length > 0">
+                    <div class="content-item-title section-header">
+                        <span>{{ $t("folder_detail.sections.subfolders") }}</span>
+                        <a-button
+                            v-if="canEdit"
+                            class="subfolder-add-btn"
+                            @click="openCreateSubFolderModal"
+                        >
+                            <i class="bx bx-plus"></i>
+                            {{ $t("folder_detail.buttons.create_subfolder") }}
+                        </a-button>
+                    </div>
+                    <div v-if="subFolders.length > 0" class="folder-container">
+                        <FolderTile
+                            v-for="folder in subFolders"
+                            :key="folder.folderTestId"
+                            :name="folder.name"
+                            :counts="review_counts[folder.folderTestId]"
+                            @open="onRedirectToSubFolder(folder.folderTestId)"
+                            @review="onRedirectToReview(folder.folderTestId)"
+                            @limits="onOpenLimits(folder.folderTestId, folder.name)"
+                        />
+                    </div>
+                    <div v-else-if="!loading" class="subfolder-empty">
+                        {{ $t("folder_detail.empty.no_subfolders") }}
+                    </div>
+                </template>
             </div>
             <div class="content-item">
                 <div class="content-item-title">
@@ -576,7 +578,11 @@ onMounted(async () => {
                 </template>
                 <template v-else>
                     <div v-if="question_set_data.length > 0" class="quiz-item-container">
-                        <div class="quiz-item" v-for="set in question_set_data" :key="set.questionSetId">
+                        <div
+                            class="quiz-item"
+                            v-for="set in question_set_data"
+                            :key="set.questionSetId"
+                        >
                             <i class="bx bx-book-open quiz-item-icon"></i>
                             <div>
                                 <div class="quiz-item-title">
@@ -585,7 +591,12 @@ onMounted(async () => {
                                 <div class="quiz-item-info quiz-info-detail">
                                     <div class="quiz-item-questions">
                                         <i class="bx bx-message-square-edit bx-rotate-270"></i>
-                                        {{ $t("dashboards.list_items.quiz.questions", set.numberOfQuestion) }}
+                                        {{
+                                            $t(
+                                                "dashboards.list_items.quiz.questions",
+                                                set.numberOfQuestion,
+                                            )
+                                        }}
                                     </div>
                                     <div class="quiz-item-created-by">
                                         {{ $t("class_question_set.other.created_by") }}
@@ -774,7 +785,7 @@ onMounted(async () => {
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 700;
 }
 .folder-path-item {
@@ -906,12 +917,25 @@ a.folder-path-item:hover {
     flex-wrap: wrap;
     gap: 12px;
 }
+/* đầu khung: đường dẫn bên trái, nút bên phải; có phần thư mục con bên dưới thì kẻ một đường ngăn */
+.folder-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.folder-head:not(:last-child) {
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--content-item-border-color);
+}
 .title-button-container {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 0;
-    margin-right: 36px;
+    margin-right: 0; /* main.css đặt 36px cho bản ngoài khung */
 }
 
 /* điện thoại: gap ngang 0 ở trên (desktop dùng ms-3) thắng gap 8px của responsive.css nên các nút dính nhau.
@@ -919,7 +943,15 @@ a.folder-path-item:hover {
 @media (max-width: 767.98px) {
     .title-button-container {
         gap: 8px;
-        margin-right: 0;
+        width: 100%;
+    }
+    .title-button-container .ant-btn {
+        margin-left: 0 !important;
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 40px;
+        padding-inline: 8px; /* nằm trong khung (lề 10px) nên hẹp hơn: giữ "Thêm bộ câu hỏi" trên một dòng ở 390px */
+        white-space: normal;
     }
     /* số thẻ chiếm sẵn 40% hàng 1 để "Chia sẻ" không leo lên hàng 1 khi không có nút Ôn tập */
     .title-button-container > .review-count-badge {

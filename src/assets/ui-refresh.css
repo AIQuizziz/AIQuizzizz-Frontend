@@ -398,3 +398,68 @@
 .ant-select-multiple .ant-select-selection-item {
     border-radius: var(--ui-r-xs);
 }
+
+/* Tiêu đề trang nằm trong khung chính (không còn .title-container ngoài khung):
+   - nhóm nút ở dòng tiêu đề: main.css đặt `.content-item-title div { flex-direction: column }` nên phải trả lại hàng ngang
+   - link quay lại nhỏ ở đầu khung ("‹ Thư viện", "‹ Thư mục") */
+.content-item-title > .content-item-buttons {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+.content-item-title > .content-item-buttons .ant-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.card-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c-text-muted);
+    text-decoration: none;
+}
+.card-back-link:hover,
+.card-back-link:focus-visible {
+    color: var(--main-color);
+}
+.card-back-link .bx {
+    font-size: 18px;
+}
+/* breadcrumb của trang lớp nằm trong khung: thu nhỏ thành một dòng phụ (bản ngoài khung dùng chữ 24px).
+   Hai class để thắng rule `.breadcrumb-container li { 18px !important }` của responsive.css (nạp sau file này) */
+.breadcrumb-container.card-breadcrumb {
+    margin-bottom: 8px;
+}
+.breadcrumb-container.card-breadcrumb ul {
+    flex-wrap: wrap;
+    row-gap: 2px;
+}
+.breadcrumb-container.card-breadcrumb li,
+.breadcrumb-container.card-breadcrumb a {
+    font-size: 14px !important;
+    font-weight: 600;
+    color: var(--c-text-muted) !important;
+}
+.breadcrumb-container.card-breadcrumb a:hover,
+.breadcrumb-container.card-breadcrumb a:focus-visible {
+    color: var(--main-color) !important;
+}
+.breadcrumb-container.card-breadcrumb .breadcrumb-item-class {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+}
+.breadcrumb-container.card-breadcrumb .breadcrumb-item-topic {
+    font-size: 13px !important;
+    font-weight: 400;
+}
+.breadcrumb-container.card-breadcrumb .title-breadcrumb-item i {
+    margin: 0 4px;
+    font-size: 18px;
+    transform: none;
+}

@@ -205,11 +205,19 @@ const onRedirectToReview = () => {
 };
 
 const onRedirectToLearn = () => {
-    router.push({ name: "User_QuestionSet_Learn", params: { id: quiz.value.id } });
+    router.push({
+        name: "User_QuestionSet_Learn",
+        params: { id: quiz.value.id },
+        query: fromFolderId.value ? { folder: fromFolderId.value } : {},
+    });
 };
 
 const onRedirectToTest = () => {
-    router.push({ name: "User_QuestionSet_Test", params: { id: quiz.value.id } });
+    router.push({
+        name: "User_QuestionSet_Test",
+        params: { id: quiz.value.id },
+        query: fromFolderId.value ? { folder: fromFolderId.value } : {},
+    });
 };
 
 const onRedirectToEdit = () => {
@@ -256,7 +264,10 @@ const openFolderModal = () => {
 const onAddToFolder = (folder: Folder) => {
     Modal.confirm({
         title: t("detail_QS.modal.add_to_folder_title"),
-        content: t("detail_QS.modal.add_to_folder_content", { name: quiz.value.name, folder_name: folder.name }),
+        content: t("detail_QS.modal.add_to_folder_content", {
+            name: quiz.value.name,
+            folder_name: folder.name,
+        }),
         okText: t("sidebar.buttons.ok"),
         cancelText: t("sidebar.buttons.cancel"),
         centered: true,
@@ -264,7 +275,9 @@ const onAddToFolder = (folder: Folder) => {
             try {
                 const result = await ApiFolder.AddQuestionSet(folder.folderTestId, quiz.value.id);
                 if (result?.data?.success) {
-                    message.success(t("detail_QS.modal.add_to_folder_success", { folder_name: folder.name }));
+                    message.success(
+                        t("detail_QS.modal.add_to_folder_success", { folder_name: folder.name }),
+                    );
                     shareToFolderModalRef.value?.closeModal();
                 }
             } catch (error) {
@@ -516,14 +529,11 @@ onMounted(async () => {
 </script>
 <template>
     <div class="content">
-        <RouterLink
-            class="navigator-back-link d-flex align-items-center p-2"
-            :to="backLink"
-        >
-            <i class="me-1 bx bx-chevron-left"></i>
-            {{ fromFolderId ? $t("detail_QS.other.folder") : $t("detail_QS.other.library") }}
-        </RouterLink>
         <div class="content-item">
+            <RouterLink class="card-back-link" :to="backLink">
+                <i class="bx bx-chevron-left" aria-hidden="true"></i>
+                {{ fromFolderId ? $t("detail_QS.other.folder") : $t("detail_QS.other.library") }}
+            </RouterLink>
             <div v-if="loading">
                 <a-skeleton :loading="loading"></a-skeleton>
                 <a-skeleton :loading="loading"></a-skeleton>
@@ -553,7 +563,10 @@ onMounted(async () => {
                                 {{ $t("question_json.export.button") }}
                             </template>
                             <i
-                                :class="['bx', exportingJson ? 'bx-loader-alt bx-spin' : 'bx-export']"
+                                :class="[
+                                    'bx',
+                                    exportingJson ? 'bx-loader-alt bx-spin' : 'bx-export',
+                                ]"
                                 @click="onExportJson"
                             ></i>
                         </a-tooltip>
@@ -586,10 +599,7 @@ onMounted(async () => {
                 </div>
                 <div v-if="permission.canEdit || permission.canDelete" class="quiz-credit">
                     <div class="share-btn-container">
-                        <a-button
-                            class="share-btn"
-                            @click="openFolderModal"
-                        >
+                        <a-button class="share-btn" @click="openFolderModal">
                             <i class="bx bx-folder-plus"></i>
                             {{ $t("detail_QS.buttons.add_to_folder") }}
                         </a-button>
@@ -1071,28 +1081,6 @@ onMounted(async () => {
 /* sau thanh tab, khung nào đang hiện cũng cách thanh tab một khoảng như nhau */
 .detail-tabs ~ .content-item {
     margin-top: 8px;
-}
-
-.navigator-back-link {
-    margin-left: 30px;
-    color: var(--c-text-muted);
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.navigator-back-link i {
-    font-size: 24px;
-    transform: translateY(1px);
-    transition: all 0.2s ease-in-out;
-}
-
-.navigator-back-link:hover {
-    color: var(--c-primary-text);
-}
-
-.navigator-back-link:hover i {
-    transform: translate(-3px, 1px);
 }
 
 .content-item-title {

@@ -263,41 +263,43 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <div class="breadcrumb-container">
-                <ul>
-                    <li class="title-breadcrumb-item">
-                        <RouterLink :to="{ name: 'User_Class' }">
-                            <span>{{ $t("class_index.title") }}</span> <br />
-                        </RouterLink>
-                        <i class="bx bx-chevron-right"></i>
-                    </li>
-                    <template v-if="userRoleInClass === CLASS_STUDENT_POSITION.OWNER">
-                        <li class="title-breadcrumb-item">
-                            <RouterLink
-                                :to="{ name: '' }"
-                                class="breadcrumb-item-class"
-                                @click="modal_update_open = true"
-                            >
-                                <span> {{ classData.name }} </span>
-                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                            </RouterLink>
-                            <i class="bx bx-edit"></i>
-                        </li>
-                    </template>
-                    <template v-else>
-                        <li class="title-breadcrumb-item">
-                            <RouterLink :to="{ name: '' }" class="breadcrumb-item-class">
-                                <span> {{ classData.name }} </span>
-                                <span class="breadcrumb-item-topic"> {{ classData.topic }} </span>
-                            </RouterLink>
-                        </li>
-                    </template>
-                </ul>
-            </div>
-        </div>
         <div class="content">
             <div class="content-item">
+                <nav class="breadcrumb-container card-breadcrumb">
+                    <ul>
+                        <li class="title-breadcrumb-item">
+                            <RouterLink :to="{ name: 'User_Class' }">
+                                <span>{{ $t("class_index.title") }}</span> <br />
+                            </RouterLink>
+                            <i class="bx bx-chevron-right"></i>
+                        </li>
+                        <template v-if="userRoleInClass === CLASS_STUDENT_POSITION.OWNER">
+                            <li class="title-breadcrumb-item">
+                                <RouterLink
+                                    :to="{ name: '' }"
+                                    class="breadcrumb-item-class"
+                                    @click="modal_update_open = true"
+                                >
+                                    <span> {{ classData.name }} </span>
+                                    <span class="breadcrumb-item-topic">
+                                        {{ classData.topic }}
+                                    </span>
+                                </RouterLink>
+                                <i class="bx bx-edit"></i>
+                            </li>
+                        </template>
+                        <template v-else>
+                            <li class="title-breadcrumb-item">
+                                <RouterLink :to="{ name: '' }" class="breadcrumb-item-class">
+                                    <span> {{ classData.name }} </span>
+                                    <span class="breadcrumb-item-topic">
+                                        {{ classData.topic }}
+                                    </span>
+                                </RouterLink>
+                            </li>
+                        </template>
+                    </ul>
+                </nav>
                 <div class="content-item-title">
                     <div>
                         <span>{{ $t("class_question_set.title") }}</span>
@@ -359,7 +361,12 @@ onMounted(async () => {
                                 <div class="quiz-item-info quiz-info-detail">
                                     <div class="quiz-item-questions">
                                         <i class="bx bx-message-square-edit bx-rotate-270"></i>
-                                        {{ $t("dashboards.list_items.quiz.questions", exam.totalQuestionCount) }}
+                                        {{
+                                            $t(
+                                                "dashboards.list_items.quiz.questions",
+                                                exam.totalQuestionCount,
+                                            )
+                                        }}
                                     </div>
                                     <div class="quiz-item-created-by">
                                         {{ $t("class_question_set.other.created_by") }}

@@ -33,7 +33,11 @@ const router = useRouter();
 
 // tab hiện tại nằm trên URL (?tab=appearance) để reload/chia sẻ link vẫn giữ nguyên tab
 // Hồ sơ / Bảo mật / Giao diện đã gộp vào tab Tài khoản: link cũ (?tab=security ...) và khoá cũ trong sessionStorage vẫn trỏ đúng tab
-const LEGACY_TABS: Record<string, string> = { profile: "account", security: "account", appearance: "account" };
+const LEGACY_TABS: Record<string, string> = {
+    profile: "account",
+    security: "account",
+    appearance: "account",
+};
 const findTabKey = (value: unknown): TabKey | undefined => {
     if (typeof value !== "string") return undefined;
     const name = value.toLowerCase();
@@ -70,16 +74,6 @@ onMounted(() => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <a-row class="w-100">
-                <a-col class="main-title" :span="20">
-                    <span>{{ $t("settings.title") }}</span> <br />
-                    <span>
-                        {{ $t("settings.sub_title") }}
-                    </span>
-                </a-col>
-            </a-row>
-        </div>
         <a-tabs
             class="tab-container"
             v-model:activeKey="activeKey"

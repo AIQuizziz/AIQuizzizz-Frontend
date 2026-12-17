@@ -175,45 +175,49 @@ onMounted(async () => {
 
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <a-row class="w-100">
-                <a-col class="main-title" :span="20">
-                    <span>{{ $t("dashboards.title") }}</span> <br />
-                    <span>{{ $t("dashboards.sub_title", { username: user.fullName }) }}</span>
-                </a-col>
-            </a-row>
-        </div>
         <div class="content">
-            <div class="search-bar" ref="searchResultRef">
-                <Input
-                    @input="getSearchData"
-                    v-model="searchPageParams.name"
-                    :placeholder="t('class_question_set.other.search_placeholder')"
-                >
-                    <template #icon>
-                        <i class="bx bx-search"></i>
-                    </template>
-                </Input>
-                <div v-if="search_data.length > 0" :class="['search-result-container']">
-                    <div class="search-result">
-                        <div
-                            class="search-result-item"
-                            v-for="item in search_data"
-                            @click="onRedirectToDetail(item.id)"
-                        >
-                            <div class="result-item-title">
-                                {{ item.name }} ({{ item.ratingAverage }}⭐️)
-                            </div>
-                            <div class="result-item-description">
-                                <span class="result-item-noq">
+            <div class="content-item dashboard-head">
+                <div class="content-item-title">
+                    <div>
+                        <span>{{ $t("dashboards.title") }}</span>
+                        <span>{{ $t("dashboards.sub_title", { username: user.fullName }) }}</span>
+                    </div>
+                </div>
+                <div class="search-bar" ref="searchResultRef">
+                    <Input
+                        @input="getSearchData"
+                        v-model="searchPageParams.name"
+                        :placeholder="t('class_question_set.other.search_placeholder')"
+                    >
+                        <template #icon>
+                            <i class="bx bx-search"></i>
+                        </template>
+                    </Input>
+                    <div v-if="search_data.length > 0" :class="['search-result-container']">
+                        <div class="search-result">
+                            <div
+                                class="search-result-item"
+                                v-for="item in search_data"
+                                @click="onRedirectToDetail(item.id)"
+                            >
+                                <div class="result-item-title">
+                                    {{ item.name }} ({{ item.ratingAverage }}⭐️)
+                                </div>
+                                <div class="result-item-description">
+                                    <span class="result-item-noq">
+                                        {{
+                                            $t(
+                                                "dashboards.list_items.quiz.questions",
+                                                item.totalQuestionCount,
+                                            )
+                                        }}
+                                    </span>
                                     {{
-                                        $t(
-                                            "dashboards.list_items.quiz.questions",
-                                            item.totalQuestionCount,
-                                        )
+                                        $t("detail_QS.other.created_by", {
+                                            username: item.createBy,
+                                        })
                                     }}
-                                </span>
-                                {{ $t("detail_QS.other.created_by", { username: item.createBy }) }}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -547,10 +551,10 @@ onMounted(async () => {
 }
 
 .search-bar {
-    /* cùng bề rộng và lề với các khối .content-item bên dưới (width calc(100% - 60px), margin 8px) */
-    width: calc(100% - 60px);
-    max-width: calc(100% - 60px);
-    margin: 8px 8px 0;
+    /* nằm trong khung tiêu đề (.dashboard-head) nên chiếm hết bề rộng khung */
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
 }
 
 .search-result-container {

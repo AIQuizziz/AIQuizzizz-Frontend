@@ -80,7 +80,9 @@ const chosenDate = ref<Dayjs>(dayjs());
 const watchChosenDate = ref<Dayjs>(dayjs());
 
 const chosenDateTestSchedules = computed(() => {
-    return chosenDate.value ? testsByLocalDay.value.get(dayjs(chosenDate.value).format(DAY_KEY)) || [] : [];
+    return chosenDate.value
+        ? testsByLocalDay.value.get(dayjs(chosenDate.value).format(DAY_KEY)) || []
+        : [];
 });
 
 const loading = ref(false);
@@ -135,15 +137,13 @@ onMounted(async () => {
 </script>
 <template>
     <div class="page-container">
-        <div class="title-container">
-            <a-row class="w-100">
-                <a-col class="main-title" :span="20">
-                    <span>{{ $t("schedule.title") }}</span> <br />
-                </a-col>
-            </a-row>
-        </div>
         <div class="content d-flex flex-row justify-content-between">
             <div class="col-md-9 content-item">
+                <div class="content-item-title">
+                    <div>
+                        <span>{{ $t("schedule.title") }}</span>
+                    </div>
+                </div>
                 <div class="schedule-container">
                     <a-config-provider :locale="locale">
                         <a-calendar v-model:value="chosenDate" @change="GetCalendarData">
